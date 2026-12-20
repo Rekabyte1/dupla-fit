@@ -1,4 +1,4 @@
-/* Dupla Fit: lógica de la app. Todo se guarda en el teléfono (localStorage). */
+/* ChloeMotion: lógica de la app. Todo se guarda en el teléfono (localStorage). */
 {
 const D = window.DF;
 /* ---------- utilidades ---------- */
@@ -136,7 +136,7 @@ function closeSheet() { $('#sheet').hidden = true; $('#sheet').innerHTML = ''; S
 /* ---------- vistas ---------- */
 function header() {
   const tb = $('#tabs');
-  if (!S.uid) { $('#who').innerHTML = ''; $('#ttl').textContent = 'Dupla Fit'; $('#sub').textContent = 'Dieta, gimnasio y agua para los dos'; tb.hidden = true; return; }
+  if (!S.uid) { $('#who').innerHTML = ''; $('#ttl').textContent = 'ChloeMotion'; $('#sub').textContent = 'Dieta, gimnasio y agua para los dos'; tb.hidden = true; return; }
   tb.hidden = false;
   $('#who').innerHTML = `<button data-act="switch" aria-pressed="true" aria-label="Cambiar de perfil"><span class="av" style="background:${P().color}">${esc(P().name[0])}</span>${esc(P().name)}</button>`;
   const titles = { hoy: S.date === todayKey() ? 'Hoy' : DOW[parseKey(S.date).getDay()], ent: 'Entreno', cal: 'Calendario', coc: 'Cocina', plan: 'Mi plan' };
@@ -146,7 +146,7 @@ function header() {
   tb.innerHTML = TABS.map(([id, l]) => `<button data-act="tab" data-id="${id}" ${S.tab === id ? 'aria-current="page"' : ''}>${ICON[id]}<span>${l}</span></button>`).join('');
 }
 function vLogin() {
-  return `<div class="card"><h2>¿Quién eres?</h2><p class="sm mute" style="margin:4px 0 14px">Toca tu nombre. Este teléfono lo recordará y entrarás directo a tu rutina y tu dieta.</p>
+  return `<div class="card"><img class="hero-logo" src="logo-160.png" alt="Logo de ChloeMotion" width="120" height="120"><h2>¿Quién eres?</h2><p class="sm mute" style="margin:4px 0 14px">Toca tu nombre. Este teléfono lo recordará y entrarás directo a tu rutina y tu dieta.</p>
   <div style="display:grid;gap:10px">${Object.entries(D.PROFILES).map(([id, p]) => { const g = D.PLANS[id].goals; return `<button class="btn full" style="justify-content:flex-start;gap:14px;min-height:72px;text-align:start" data-act="login" data-id="${id}"><span class="av" style="width:48px;height:48px;font-size:22px;background:${p.color}">${esc(p.name[0])}</span><span><b style="font-size:20px">${esc(p.name)}</b><br><span class="sm mute">${esc(p.sub)} · ${fmt(g.kcal)} kcal · ${g.p} g de proteína</span></span></button>`; }).join('')}</div></div>
   <div class="card"><h3>Ponla como app en el iPhone</h3><ol class="sm" style="margin:8px 0 0;padding-left:20px"><li>Abre este link en <b>Safari</b>.</li><li>Toca el botón <b>Compartir</b> (el cuadrado con la flecha).</li><li>Elige <b>«Añadir a pantalla de inicio»</b>.</li></ol><p class="sm mute" style="margin:8px 0 0">Ábrela siempre desde ese ícono: así tus registros se guardan sin borrarse.</p></div>`;
 }
@@ -393,7 +393,7 @@ function icsText() {
   const now = new Date(), stamp = `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}00Z`;
   const e = s => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
   const fold = l => { let o = '', s = l; while (s.length > 72) { o += s.slice(0, 72) + '\r\n '; s = s.slice(72); } return o + s; };
-  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Dupla Fit//ES', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Dupla Fit ' + P().name];
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ChloeMotion//ES', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:ChloeMotion ' + P().name];
   const ev = (sum, hm, rule, desc, pre) => {
     const [h, m] = hm.split(':').map(Number), endM = Math.min(1439, h * 60 + m + 15);
     L.push('BEGIN:VEVENT', `UID:${rid()}@duplafit`, `DTSTAMP:${stamp}`, `DTSTART:${start}T${pad(h)}${pad(m)}00`, `DTEND:${start}T${pad(Math.floor(endM / 60))}${pad(endM % 60)}00`, rule, fold(`SUMMARY:${e(sum)}`));
@@ -425,7 +425,7 @@ function backupOut() {
 function backupIn() {
   sheet('Restaurar respaldo', `<p class="sm" style="margin:0">Pega aquí un respaldo copiado antes. Reemplaza los datos de ${esc(P().name)} en este teléfono.</p><textarea name="t" style="min-height:160px;font-size:13px"></textarea>`, fd => {
     let b; try { b = JSON.parse(String(fd.t || '')); } catch { toast('Ese texto no es un respaldo válido'); return false; }
-    if (b?.app !== 'duplafit' || !b.plan || !b.days) { toast('Ese texto no es un respaldo de Dupla Fit'); return false; }
+    if (b?.app !== 'duplafit' || !b.plan || !b.days) { toast('Ese texto no es un respaldo de ChloeMotion'); return false; }
     if (b.uid && b.uid !== S.uid) { toast(`Ese respaldo es de ${D.PROFILES[b.uid]?.name || 'otro perfil'}`); return false; }
     S.prof = b.prof || S.prof; S.plan = b.plan; S.days = b.days; if (Array.isArray(b.pantry)) { S.pantry = b.pantry; savePantry(); }
     saveProf(); savePlan(); saveDays(); toast('Respaldo restaurado');
@@ -485,7 +485,7 @@ const A = {
     const { ics, list } = icsText(); if (!list.length) { toast('Elige al menos un recordatorio'); return; }
     try {
       const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })), a = document.createElement('a');
-      a.href = url; a.download = `dupla-fit-${S.uid}.ics`; document.body.appendChild(a); a.click();
+      a.href = url; a.download = `chloemotion-${S.uid}.ics`; document.body.appendChild(a); a.click();
       setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 4000);
       toast('Abre el archivo y toca «Agregar todo»');
     } catch { toast('No se pudo descargar: usa «Ver horarios».'); }

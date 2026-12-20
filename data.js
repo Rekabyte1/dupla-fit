@@ -1,4 +1,4 @@
-/* Dupla Fit: contenido cargado (planes, recetas, tabla de alimentos, guía de ejercicios).
+/* ChloeMotion: contenido cargado (planes, recetas, tabla de alimentos, guía de ejercicios).
    Los valores de macros son estimaciones por 100 g; las marcas cambian, revisen la etiqueta. */
 window.DF = {
 
