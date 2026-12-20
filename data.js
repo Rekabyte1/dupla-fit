@@ -1,0 +1,343 @@
+/* Dupla Fit: contenido cargado (planes, recetas, tabla de alimentos, guía de ejercicios).
+   Los valores de macros son estimaciones por 100 g; las marcas cambian, revisen la etiqueta. */
+window.DF = {
+
+PROFILES: {
+  emilio: { name: 'Emilio', color: '#ff5a3c', sub: 'Gimnasio de lunes a viernes' },
+  estefania: { name: 'Estefanía', color: '#2f6bff', sub: 'Gimnasio 3 días + 2 opcionales' }
+},
+
+PLANS: {
+  emilio: {
+    goals: { kcal: 2250, p: 180, c: 250, f: 60, water: 3200 },
+    gymTime: '19:00',
+    water: { from: '08:00', to: '22:00', every: 2, glass: 250 },
+    notes: [
+      'Objetivo: bajar grasa sin perder músculo y priorizar hombros, brazos, trapecio y pantorrillas. Primera meta: 85,5 kg (baja 0,5 a 0,8 kg por semana; si bajas más rápido o pierdes fuerza, come un poco más).',
+      'Rodillas: nada de sentadilla profunda, saltos, trote ni prensa pesada. El miércoles es de piernas suave: hazlo solo en el rango sin dolor. Si una rodilla molesta más al día siguiente, baja la carga o saca ese ejercicio.',
+      'Pantorrillas (tu prioridad): 4 días por semana. Sube despacio, pausa 2 segundos abajo estirando y 1 segundo arriba, sin rebotes. La prensa con rodillas casi estiradas trabaja más el gemelo; sentado, el sóleo. Si la prensa molesta la rodilla, haz siempre la versión sentado.',
+      'Progresión: cuando hagas el máximo de repeticiones en todas las series con buena técnica, sube un poco el peso la siguiente vez. Semanas 1 y 2: deja 3 repeticiones en reserva.',
+      'Abdomen: se marca bajando grasa; los ejercicios de core lo fortalecen pero no queman la grasa de la zona.',
+      'Comida: el pollo rebozado, los nuggets y los snacks déjalos para 1 o 2 veces por semana. Prepara la posta y la carne molida al comenzar la semana para tener porciones listas.'
+    ],
+    meals: [
+      { t: '08:00', n: 'Desayuno', d: '3 huevos revueltos + 1 pan de hamburguesa (60 g) + 1 yogur Protein + 1 plátano (120 g)', kcal: 585, p: 41, c: 68, f: 18 },
+      { t: '11:00', n: 'Colación', d: '1 postre Goodnes Protein', kcal: 85, p: 10, c: 7, f: 2 },
+      { t: '13:30', n: 'Almuerzo', d: '200 g de posta negra cruda a la plancha (≈150 g cocida) + 200 g de arroz cocido (70 g crudo) + ensalada de tomate, lechuga y cebolla (200 g) + 1 cdta de aceite de oliva + 50 g de palta', kcal: 635, p: 52, c: 68, f: 17 },
+      { t: '17:30', n: 'Pre-entreno', d: 'Sándwich: 1 pan de hamburguesa + 1 lata de atún al agua escurrido (120 g) + tomate · 150 g de frutillas', kcal: 350, p: 37, c: 44, f: 4 },
+      { t: '21:00', n: 'Cena', d: '150 g de carne molida 7% cruda con 100 g de salsa Pomarola + 150 g de spaghetti cocido (55 g crudo) + 150 g de verduras salteadas + 1 cdta de aceite', kcal: 590, p: 43, c: 64, f: 18 }
+    ],
+    week: {
+      1: { title: 'Empuje A: pecho, hombros y tríceps', ex: [
+        { n: 'Press de pecho en máquina', s: 3, r: '8-12' },
+        { n: 'Press inclinado con mancuernas', s: 3, r: '8-12' },
+        { n: 'Press de hombros en máquina', s: 3, r: '8-12', t: 'Sentado y con la espalda apoyada' },
+        { n: 'Elevaciones laterales sentado', s: 4, r: '12-15' },
+        { n: 'Extensión de tríceps en polea', s: 3, r: '10-15' },
+        { n: 'Pantorrilla sentado', s: 3, r: '12-20', t: 'Pausa 2 s abajo estirando, sin rebotes' },
+        { n: 'Crunch en máquina', s: 3, r: '12-15' },
+        { n: 'Cardio: ergómetro de brazos o bici reclinada', s: 1, r: '15-20 min' }
+      ] },
+      2: { title: 'Tirón A: espalda, bíceps y trapecio', ex: [
+        { n: 'Jalón al pecho', s: 3, r: '8-12' },
+        { n: 'Remo con apoyo de pecho', s: 3, r: '10-12' },
+        { n: 'Aperturas posteriores en máquina', s: 3, r: '12-15' },
+        { n: 'Curl de bíceps sentado con mancuernas', s: 3, r: '10-12' },
+        { n: 'Encogimientos de trapecio', s: 4, r: '10-15', t: 'Sentado o en máquina, pausa 1 s arriba' },
+        { n: 'Pantorrilla en prensa', s: 4, r: '10-15', t: 'Rodillas casi estiradas sin bloquear; si molesta, hazla sentado' },
+        { n: 'Plancha', s: 3, r: '30-45 s' },
+        { n: 'Cardio: ergómetro de brazos o bici reclinada', s: 1, r: '15-25 min' }
+      ] },
+      3: { title: 'Piernas suave, glúteo y core', ex: [
+        { n: 'Isométrico de cuádriceps', s: 3, r: '20 s', t: 'Solo en el rango sin dolor' },
+        { n: 'Elevación de pierna estirada', s: 3, r: '10-12' },
+        { n: 'Puente de glúteos', s: 3, r: '10-12' },
+        { n: 'Abducción de cadera en máquina', s: 3, r: '12-15' },
+        { n: 'Dead bug', s: 3, r: '8 por lado' },
+        { n: 'Pallof press sentado', s: 3, r: '10 por lado' },
+        { n: 'Pantorrilla sentado', s: 2, r: '15-20', t: 'Liviano, solo bombeo' },
+        { n: 'Cardio suave: bici reclinada o piscina', s: 1, r: '20-30 min' }
+      ] },
+      4: { title: 'Empuje B: hombros primero', ex: [
+        { n: 'Press de hombros con mancuernas sentado', s: 3, r: '8-12', t: 'Con respaldo' },
+        { n: 'Press inclinado en máquina', s: 3, r: '8-12' },
+        { n: 'Elevaciones laterales en polea', s: 4, r: '12-15' },
+        { n: 'Aperturas en máquina', s: 2, r: '12-15' },
+        { n: 'Extensión de tríceps sobre la cabeza', s: 3, r: '12-15' },
+        { n: 'Pantorrilla sentado', s: 3, r: '12-20', t: 'Pausa 2 s abajo estirando' },
+        { n: 'Crunch invertido', s: 3, r: '12-15' },
+        { n: 'Cardio: ergómetro de brazos o bici reclinada', s: 1, r: '15-20 min' }
+      ] },
+      5: { title: 'Tirón B: bíceps y trapecio primero', ex: [
+        { n: 'Curl predicador', s: 3, r: '10-12' },
+        { n: 'Jalón agarre neutro', s: 3, r: '8-12' },
+        { n: 'Remo sentado en máquina', s: 3, r: '10-12' },
+        { n: 'Face pull', s: 3, r: '12-15' },
+        { n: 'Curl martillo sentado', s: 3, r: '10-12' },
+        { n: 'Encogimientos de trapecio', s: 3, r: '12-15' },
+        { n: 'Pantorrilla en prensa', s: 4, r: '10-15', t: 'Rodillas casi estiradas sin bloquear' },
+        { n: 'Cardio: ergómetro de brazos o bici reclinada', s: 1, r: '15-25 min' }
+      ] }
+    }
+  },
+
+  estefania: {
+    goals: { kcal: 1700, p: 140, c: 150, f: 63, water: 2600 },
+    gymTime: '19:00',
+    water: { from: '08:00', to: '22:00', every: 2, glass: 250 },
+    notes: [
+      'Objetivo: bajar grasa y hacer crecer glúteos y piernas. Proteína en todas las comidas y carbohidratos con fibra (porotos, papa, arroz en porciones medidas, fruta entera).',
+      'Camina 10 a 15 minutos después del almuerzo y de la cena. Evita bebidas azucaradas y jugos (cámbialos por agua o bebidas zero), los yogures batidos con azúcar, galletas y cereales azucarados. Para endulzar usa alulosa.',
+      'Glúteos: el hip thrust y el peso muerto rumano son los principales. Cuando hagas 12 repeticiones limpias en todas las series, sube el peso. Semanas 1 y 2: 2 series por ejercicio y aprende la técnica.',
+      'Martes y jueves son opcionales y livianos: sin llegar al fallo. Si estás cansada, haz solo el cardio.',
+      'Para que los glúteos crezcan harto: entrena con progresión, come la proteína del plan y duerme 7 a 9 horas. Más adelante se puede subir un poco la comida para priorizar el músculo.'
+    ],
+    meals: [
+      { t: '08:00', n: 'Desayuno', d: '2 huevos revueltos con tomate (80 g) y cebollín + 60 g de palta + 1 yogur Protein + 100 g de frutillas', kcal: 385, p: 30, c: 25, f: 20 },
+      { t: '10:30', n: 'Colación', d: '1 postre Goodnes Protein + 10 g de maní', kcal: 145, p: 13, c: 9, f: 7 },
+      { t: '13:30', n: 'Almuerzo', d: '150 g de posta negra cruda a la plancha + 150 g de porotos granados cocidos + ensalada grande (250 g) con 1 cdta de aceite de oliva y limón + 40 g de palta · luego camina 10-15 min', kcal: 510, p: 48, c: 48, f: 15 },
+      { t: '17:00', n: 'Merienda', d: '1 yogur Protein + 80 g de berries o arándanos congelados + 10 g de maní + canela', kcal: 200, p: 18, c: 21, f: 6 },
+      { t: '20:30', n: 'Cena', d: '130 g de carne molida 7% cruda salteada con 200 g de verduras (pimentón, cebolla, brócoli) + 130 g de arroz cocido (45 g crudo) o 200 g de papa cocida + 1 cdta de aceite · luego camina 10-15 min', kcal: 465, p: 34, c: 48, f: 15 }
+    ],
+    week: {
+      1: { title: 'Glúteos y cuádriceps', ex: [
+        { n: 'Hip thrust', s: 4, r: '8-12', t: 'Ejercicio principal' },
+        { n: 'Sentadilla goblet', s: 3, r: '10-12' },
+        { n: 'Prensa de piernas', s: 3, r: '10-12', t: 'Pies altos y abiertos para más glúteo' },
+        { n: 'Extensión de cuádriceps', s: 2, r: '12-15' },
+        { n: 'Abducción de cadera en máquina', s: 3, r: '15-20' },
+        { n: 'Elevación de pantorrillas de pie', s: 3, r: '12-15' },
+        { n: 'Cardio: caminata inclinada', s: 1, r: '15-25 min' }
+      ] },
+      2: { title: 'Opcional: glúteo medio, core y cardio', ex: [
+        { n: 'Abducción de cadera en máquina', s: 3, r: '15-20' },
+        { n: 'Puente de glúteo a una pierna', s: 3, r: '10-12 por pierna' },
+        { n: 'Pallof press', s: 3, r: '10-12 por lado' },
+        { n: 'Plancha', s: 3, r: '20-40 s' },
+        { n: 'Caminata rápida o bici', s: 1, r: '30-40 min' }
+      ] },
+      3: { title: 'Tren superior completo', ex: [
+        { n: 'Jalón al pecho', s: 3, r: '10-12' },
+        { n: 'Press de pecho en máquina', s: 3, r: '10-12' },
+        { n: 'Remo sentado en máquina', s: 3, r: '10-12' },
+        { n: 'Press de hombros en máquina', s: 2, r: '10-12' },
+        { n: 'Elevaciones laterales', s: 2, r: '12-15' },
+        { n: 'Curl de bíceps con mancuernas', s: 2, r: '12' },
+        { n: 'Extensión de tríceps en polea', s: 2, r: '12' },
+        { n: 'Cardio: caminata inclinada', s: 1, r: '15-25 min' }
+      ] },
+      4: { title: 'Opcional: glúteo, pantorrilla y cardio', ex: [
+        { n: 'Patada de glúteo en polea', s: 3, r: '12-15 por pierna' },
+        { n: 'Sentadilla sumo con mancuerna', s: 3, r: '12-15', t: 'Liviana, sin llegar al fallo' },
+        { n: 'Elevación de pantorrillas de pie', s: 3, r: '12-20' },
+        { n: 'Caminata rápida o bici', s: 1, r: '30-40 min' }
+      ] },
+      5: { title: 'Glúteos y femorales', ex: [
+        { n: 'Peso muerto rumano', s: 3, r: '8-12', t: 'Ejercicio principal' },
+        { n: 'Hip thrust', s: 3, r: '10-12' },
+        { n: 'Curl femoral en máquina', s: 3, r: '10-15' },
+        { n: 'Zancada hacia atrás', s: 3, r: '8-10 por pierna' },
+        { n: 'Patada de glúteo en polea', s: 2, r: '12-15 por pierna' },
+        { n: 'Abducción de cadera en máquina', s: 2, r: '20' },
+        { n: 'Cardio: caminata inclinada', s: 1, r: '15-25 min' }
+      ] }
+    }
+  }
+},
+
+/* Guía de ejercicios: pasos, error común y búsqueda de video */
+EX: {
+  'press de pecho en maquina': { s: ['Ajusta el asiento para que las manillas queden a la altura del pecho.', 'Espalda y cabeza apoyadas, pies firmes en el suelo.', 'Empuja hasta casi estirar los brazos y vuelve lento en 2-3 segundos.'], e: 'No despegues la espalda ni bloquees los codos.' },
+  'press inclinado con mancuernas': { s: ['Banco a 30°, mancuernas sobre los muslos para subirlas.', 'Baja hasta que los codos queden un poco bajo el banco, a 45° del cuerpo.', 'Empuja hacia arriba juntando un poco las mancuernas.'], e: 'No abras los codos a 90°: cuida el hombro.' },
+  'press inclinado en maquina': { s: ['Asiento a una altura en que las manillas queden a la altura del pecho alto.', 'Espalda pegada al respaldo.', 'Empuja y vuelve controlando el peso.'], e: 'No arquees la espalda para empujar más.' },
+  'press de hombros en maquina': { s: ['Siéntate con la espalda apoyada y las manillas a la altura de las orejas.', 'Empuja hacia arriba sin bloquear los codos.', 'Baja controlado hasta la altura del mentón.'], e: 'No arquees la zona lumbar.' },
+  'press de hombros con mancuernas sentado': { s: ['Banco vertical con respaldo, mancuernas a la altura de las orejas.', 'Empuja hacia arriba juntándolas un poco.', 'Baja lento hasta la altura del mentón.'], e: 'No rebotes ni arquees la espalda.' },
+  'elevaciones laterales sentado': { s: ['Sentado, mancuernas a los lados y codos un poco flexionados.', 'Sube los brazos hacia los lados hasta la altura de los hombros.', 'Baja en 2-3 segundos.'], e: 'No balancees el cuerpo ni subas los hombros a las orejas.' },
+  'elevaciones laterales': { s: ['De pie o sentado, mancuernas a los lados, codos un poco flexionados.', 'Sube hacia los lados hasta la altura de los hombros.', 'Baja lento.'], e: 'No uses impulso.' },
+  'elevaciones laterales en polea': { s: ['Polea abajo, toma la manilla con la mano más lejana.', 'Sube el brazo hacia el lado hasta la altura del hombro.', 'Vuelve lento; haz todas las de un lado y cambia.'], e: 'No gires el tronco.' },
+  'aperturas en maquina': { s: ['Asiento con las manillas a la altura del pecho.', 'Codos un poco flexionados, junta los brazos al frente.', 'Abre lento hasta sentir el pecho estirado.'], e: 'No abras más allá de la línea de los hombros.' },
+  'extension de triceps en polea': { s: ['Polea alta con cuerda o barra, codos pegados al cuerpo.', 'Estira los brazos hacia abajo.', 'Sube solo hasta 90° sin mover los codos.'], e: 'No muevas los codos ni el tronco.' },
+  'extension de triceps sobre la cabeza': { s: ['De espaldas a la polea (o con una mancuerna), manos detrás de la cabeza.', 'Estira los brazos hacia arriba y adelante.', 'Baja lento sintiendo el estiramiento.'], e: 'No abras los codos hacia los lados.' },
+  'pantorrilla sentado': { s: ['Siéntate en la máquina con el borde del pie en la plataforma y el acolchado sobre los muslos.', 'Baja los talones al máximo y espera 2 segundos estirando.', 'Sube en puntas lo más alto posible, 1 segundo arriba.'], e: 'Sin rebotes: el rango completo es lo que hace crecer.' },
+  'pantorrilla en prensa': { s: ['En la prensa, solo la punta de los pies en el borde inferior de la plataforma.', 'Rodillas casi estiradas sin bloquearlas; no se mueven en todo el ejercicio.', 'Empuja con las puntas y baja lento hasta estirar el talón.'], e: 'Nunca saques el seguro sin las piernas firmes; si la rodilla molesta, cámbialo por sentado.' },
+  'crunch en maquina': { s: ['Siéntate y toma las manillas o el acolchado.', 'Enrolla el tronco llevando el pecho a la pelvis.', 'Vuelve lento sin soltar la tensión.'], e: 'No tires con los brazos.' },
+  'crunch invertido': { s: ['Acostado de espalda, piernas dobladas en el aire.', 'Lleva las rodillas al pecho despegando un poco la cadera.', 'Baja lento sin tocar el suelo con los pies.'], e: 'No uses impulso.' },
+  'plancha': { s: ['Antebrazos en el suelo bajo los hombros.', 'Cuerpo recto de la cabeza a los talones, abdomen y glúteos apretados.', 'Respira normal y mantén.'], e: 'No dejes caer la cadera.' },
+  'jalon al pecho': { s: ['Ajusta el rodillo sobre los muslos, agarre un poco más ancho que los hombros.', 'Saca el pecho y lleva la barra a la parte alta del pecho.', 'Sube lento hasta estirar los brazos.'], e: 'No te tires hacia atrás ni lleves la barra detrás de la nuca.' },
+  'jalon agarre neutro': { s: ['Usa la manilla de palmas enfrentadas.', 'Lleva los codos hacia abajo y atrás, al pecho.', 'Sube controlado.'], e: 'No encorves la espalda.' },
+  'remo con apoyo de pecho': { s: ['Pecho apoyado en el acolchado.', 'Tira de las manillas llevando los codos atrás.', 'Junta las escápulas 1 segundo y vuelve lento.'], e: 'No despegues el pecho.' },
+  'remo sentado en maquina': { s: ['Espalda recta y pecho afuera.', 'Tira hacia el abdomen llevando los codos atrás.', 'Vuelve estirando los brazos sin encorvarte.'], e: 'No balancees el tronco.' },
+  'aperturas posteriores en maquina': { s: ['Mirando hacia la máquina (pec deck al revés), manillas a la altura de los hombros.', 'Abre los brazos hacia atrás con los codos un poco flexionados.', 'Vuelve lento.'], e: 'No subas los hombros.' },
+  'face pull': { s: ['Polea a la altura de la cara con cuerda.', 'Tira hacia la frente separando las manos.', 'Codos altos; vuelve lento.'], e: 'No tires con la espalda baja.' },
+  'curl de biceps sentado con mancuernas': { s: ['Sentado, espalda apoyada, mancuernas a los lados.', 'Sube girando las palmas hacia arriba.', 'Baja en 2-3 segundos.'], e: 'No muevas los codos hacia adelante.' },
+  'curl de biceps con mancuernas': { s: ['De pie o sentada, mancuernas a los lados.', 'Sube girando las palmas hacia arriba.', 'Baja lento.'], e: 'No balancees el cuerpo.' },
+  'curl predicador': { s: ['Axilas en el borde del banco Scott.', 'Sube la barra o mancuerna sin despegar los brazos.', 'Baja lento hasta casi estirar.'], e: 'No estires de golpe abajo: cuida el codo.' },
+  'curl martillo sentado': { s: ['Sentado, mancuernas con palmas enfrentadas.', 'Sube sin girar las muñecas.', 'Baja lento.'], e: 'Codos quietos.' },
+  'encogimientos de trapecio': { s: ['Sentado con mancuernas o en máquina, brazos estirados.', 'Sube los hombros hacia las orejas.', 'Pausa 1 segundo arriba y baja lento.'], e: 'No gires los hombros en círculo.' },
+  'isometrico de cuadriceps': { s: ['Acostado o sentado con la pierna estirada y una toalla enrollada bajo la rodilla.', 'Aprieta el muslo empujando la toalla hacia abajo.', 'Mantén 20 segundos y suelta.'], e: 'Debe ser sin dolor; si duele, aprieta menos.' },
+  'elevacion de pierna estirada': { s: ['Acostado, una pierna doblada y la otra estirada.', 'Aprieta el muslo de la pierna estirada y súbela hasta la altura de la otra rodilla.', 'Baja lento.'], e: 'La rodilla no se dobla durante el ejercicio.' },
+  'puente de gluteos': { s: ['Acostado de espalda, rodillas dobladas y pies apoyados.', 'Aprieta los glúteos y sube la cadera hasta alinear rodillas, cadera y hombros.', 'Pausa 1 segundo y baja.'], e: 'No arquees la espalda baja; empuja con los talones.' },
+  'puente de gluteo a una pierna': { s: ['Como el puente, pero con una pierna estirada en el aire.', 'Empuja con el talón de la pierna apoyada.', 'Sube, pausa y baja lento.'], e: 'La cadera no se inclina hacia un lado.' },
+  'abduccion de cadera en maquina': { s: ['Siéntate con la espalda apoyada y los acolchados por fuera de las rodillas.', 'Abre las piernas empujando con los glúteos.', 'Cierra lento sin chocar las placas.'], e: 'No uses impulso.' },
+  'dead bug': { s: ['Acostado, brazos hacia el techo y rodillas a 90°.', 'Estira un brazo atrás y la pierna contraria adelante sin despegar la espalda baja.', 'Vuelve y cambia de lado.'], e: 'La espalda baja siempre pegada al suelo.' },
+  'pallof press': { s: ['De lado a la polea a la altura del pecho, manos juntas en el pecho.', 'Empuja los brazos al frente sin dejar que la polea te gire.', 'Vuelve y repite; luego el otro lado.'], e: 'No gires el tronco.' },
+  'pallof press sentado': { s: ['Sentado en un banco, de lado a la polea, manos en el pecho.', 'Empuja al frente resistiendo el giro.', 'Vuelve lento; luego el otro lado.'], e: 'No gires el tronco.' },
+  'hip thrust': { s: ['Espalda alta apoyada en el banco, barra sobre la cadera con protector.', 'Pies a la altura de la cadera, empuja con los talones y sube hasta que el tronco quede recto.', 'Aprieta los glúteos 1 segundo arriba y baja controlado.'], e: 'Mentón al pecho y sin arquear la espalda baja.' },
+  'sentadilla goblet': { s: ['Mancuerna pegada al pecho, pies al ancho de hombros.', 'Baja llevando la cadera atrás y abajo, rodillas en la dirección de los pies.', 'Sube empujando el suelo.'], e: 'No dejes que las rodillas se vayan hacia adentro.' },
+  'sentadilla sumo con mancuerna': { s: ['Pies bien abiertos y puntas hacia afuera, mancuerna colgando al centro.', 'Baja con el tronco recto.', 'Sube apretando glúteos.'], e: 'Rodillas hacia afuera, siguiendo los pies.' },
+  'prensa de piernas': { s: ['Espalda y cadera pegadas al asiento, pies altos y abiertos en la plataforma.', 'Baja hasta que la rodilla quede cerca de 90°.', 'Empuja con los talones sin bloquear las rodillas.'], e: 'No despegues la cadera del asiento.' },
+  'extension de cuadriceps': { s: ['Ajusta el respaldo para que la rodilla coincida con el eje de la máquina.', 'Estira las piernas y aprieta 1 segundo arriba.', 'Baja lento.'], e: 'No subas de golpe.' },
+  'curl femoral en maquina': { s: ['Ajusta el acolchado sobre los tobillos.', 'Dobla las rodillas llevando los talones hacia los glúteos.', 'Vuelve lento.'], e: 'No levantes la cadera.' },
+  'peso muerto rumano': { s: ['De pie con barra o mancuernas, rodillas un poco flexionadas.', 'Lleva la cadera atrás bajando el peso pegado a las piernas, espalda recta, hasta sentir el estiramiento atrás del muslo.', 'Sube empujando la cadera hacia adelante.'], e: 'Nunca encorves la espalda; baja solo hasta donde la mantengas recta.' },
+  'zancada hacia atras': { s: ['De pie, da un paso largo hacia atrás.', 'Baja hasta que la rodilla de atrás quede cerca del suelo.', 'Vuelve empujando con el talón de la pierna de adelante.'], e: 'El tronco recto y la rodilla de adelante sin irse hacia adentro.' },
+  'patada de gluteo en polea': { s: ['Tobillera en la polea baja, apóyate en la máquina.', 'Lleva la pierna atrás apretando el glúteo.', 'Vuelve lento; termina un lado y cambia.'], e: 'No arquees la espalda baja.' },
+  'elevacion de pantorrillas de pie': { s: ['En la máquina o en un escalón, solo las puntas apoyadas.', 'Baja el talón estirando.', 'Sube en puntas lo más alto posible y pausa.'], e: 'Sin rebotes.' },
+  'cardio: ergometro de brazos o bici reclinada': { s: ['Ergómetro de brazos: siéntate y pedalea con las manos a ritmo constante.', 'Bici reclinada: asiento lejos para no doblar mucho la rodilla y resistencia baja.', 'Ritmo en que puedas hablar con algo de esfuerzo.'], e: 'Si la rodilla molesta en la bici, usa solo el ergómetro de brazos.' },
+  'cardio suave: bici reclinada o piscina': { s: ['Bici reclinada sin resistencia o caminar/nadar en piscina.', 'Ritmo cómodo y constante.', 'Sube el tiempo de a poco.'], e: 'Nada de impacto.' },
+  'cardio: caminata inclinada': { s: ['Trotadora con inclinación de 6 a 10% y velocidad de caminata.', 'No te tomes de las barras.', 'Ritmo en que puedas hablar con algo de esfuerzo.'], e: 'Si te tomas de la barra, baja la inclinación.' },
+  'caminata rapida o bici': { s: ['Caminata rápida, elíptica o bicicleta.', 'Ritmo moderado y constante.', 'Puede ser afuera del gimnasio.'], e: 'Constancia antes que intensidad.' }
+},
+
+/* Alimentos por 100 g (o 100 ml): kcal, proteína, carbohidratos, grasas */
+FOODS: [
+  { cat: 'Proteínas', n: 'Huevo entero', kcal: 143, p: 12.6, c: 0.7, f: 9.5, u: '1 huevo ≈ 50 g', ug: 50 },
+  { cat: 'Proteínas', n: 'Clara de huevo', kcal: 52, p: 10.9, c: 0.7, f: 0.2, u: '1 clara ≈ 33 g', ug: 33 },
+  { cat: 'Proteínas', n: 'Posta negra cruda', kcal: 105, p: 22, c: 0, f: 2, u: '1 bistec ≈ 100 g', ug: 100 },
+  { cat: 'Proteínas', n: 'Posta negra cocida', kcal: 150, p: 31, c: 0, f: 3, u: '150 g crudos ≈ 110 g cocidos' },
+  { cat: 'Proteínas', n: 'Posta rosada cruda', kcal: 115, p: 21, c: 0, f: 3.5, u: '1 bistec ≈ 100 g', ug: 100 },
+  { cat: 'Proteínas', n: 'Carne molida 7% cruda', kcal: 140, p: 20, c: 0, f: 7, u: '1 bandeja = 500 g' },
+  { cat: 'Proteínas', n: 'Asiento de vacuno crudo', kcal: 200, p: 19, c: 0, f: 13 },
+  { cat: 'Proteínas', n: 'Atún al agua escurrido', kcal: 110, p: 25, c: 0, f: 1, u: '1 lata ≈ 120 g escurrido', ug: 120 },
+  { cat: 'Proteínas', n: 'Pechuga de pollo cruda', kcal: 110, p: 23, c: 0, f: 1.5, u: '1 pechuga ≈ 200 g', ug: 200 },
+  { cat: 'Proteínas', n: 'Jamón de pavo', kcal: 110, p: 18, c: 2, f: 3.5, u: '1 lámina ≈ 20 g', ug: 20 },
+  { cat: 'Proteínas', n: 'Pollo rebozado (tipo Sadia)', kcal: 230, p: 12, c: 15, f: 14, u: '1 unidad = 100 g', ug: 100 },
+  { cat: 'Proteínas', n: 'Nuggets de pollo', kcal: 250, p: 13, c: 16, f: 15, u: '1 nugget ≈ 20 g', ug: 20 },
+  { cat: 'Lácteos', n: 'Yogur Protein (tipo Soprole)', kcal: 65, p: 10, c: 5.8, f: 0.5, u: '1 pote ≈ 155 g (revisa la etiqueta)', ug: 155 },
+  { cat: 'Lácteos', n: 'Postre Goodnes Protein', kcal: 85, p: 10, c: 7, f: 2, u: '1 pote ≈ 100 g', ug: 100 },
+  { cat: 'Lácteos', n: 'Yogur batido con azúcar', kcal: 90, p: 3, c: 14, f: 2.5, u: '1 pote ≈ 120 g · alto en azúcar', ug: 120 },
+  { cat: 'Lácteos', n: 'Leche semidescremada', kcal: 46, p: 3.2, c: 4.8, f: 1.5, u: '1 vaso = 200 ml', ug: 200 },
+  { cat: 'Lácteos', n: 'Queso gauda', kcal: 360, p: 25, c: 0, f: 28, u: '1 lámina ≈ 15 g', ug: 15 },
+  { cat: 'Lácteos', n: 'Queso cheddar laminado', kcal: 300, p: 16, c: 6, f: 24, u: '1 lámina ≈ 15 g', ug: 15 },
+  { cat: 'Carbohidratos', n: 'Arroz blanco cocido', kcal: 130, p: 2.7, c: 28, f: 0.3, u: '1 taza ≈ 160 g · 100 g crudo rinde ≈ 280 g', ug: 160 },
+  { cat: 'Carbohidratos', n: 'Arroz blanco crudo', kcal: 360, p: 7, c: 79, f: 0.6 },
+  { cat: 'Carbohidratos', n: 'Spaghetti cocido', kcal: 158, p: 5.8, c: 31, f: 0.9, u: '100 g crudo rinde ≈ 270 g' },
+  { cat: 'Carbohidratos', n: 'Spaghetti crudo', kcal: 355, p: 12, c: 72, f: 1.5 },
+  { cat: 'Carbohidratos', n: 'Papa cocida', kcal: 87, p: 1.9, c: 20, f: 0.1, u: '1 papa mediana ≈ 150 g', ug: 150 },
+  { cat: 'Carbohidratos', n: 'Choclo en grano cocido', kcal: 96, p: 3.4, c: 21, f: 1.5, u: '½ taza ≈ 80 g', ug: 80 },
+  { cat: 'Carbohidratos', n: 'Porotos granados cocidos', kcal: 130, p: 8, c: 23, f: 0.5, u: '1 taza ≈ 170 g', ug: 170 },
+  { cat: 'Carbohidratos', n: 'Pan de hamburguesa', kcal: 270, p: 9, c: 50, f: 4, u: '1 pan ≈ 60 g', ug: 60 },
+  { cat: 'Carbohidratos', n: 'Harina', kcal: 364, p: 10, c: 76, f: 1, u: '1 cucharada ≈ 10 g', ug: 10 },
+  { cat: 'Carbohidratos', n: 'Avena', kcal: 380, p: 13, c: 67, f: 7, u: '½ taza ≈ 40 g', ug: 40 },
+  { cat: 'Frutas', n: 'Plátano', kcal: 89, p: 1.1, c: 23, f: 0.3, u: '1 plátano ≈ 120 g sin cáscara', ug: 120 },
+  { cat: 'Frutas', n: 'Frutillas', kcal: 32, p: 0.7, c: 7.7, f: 0.3, u: '1 taza ≈ 150 g', ug: 150 },
+  { cat: 'Frutas', n: 'Cerezas', kcal: 63, p: 1.1, c: 16, f: 0.2, u: '10 cerezas ≈ 70 g', ug: 70 },
+  { cat: 'Frutas', n: 'Arándanos', kcal: 57, p: 0.7, c: 14, f: 0.3, u: '½ taza ≈ 75 g', ug: 75 },
+  { cat: 'Frutas', n: 'Mix de berries congelados', kcal: 50, p: 1, c: 12, f: 0.3, u: '½ taza ≈ 75 g', ug: 75 },
+  { cat: 'Verduras', n: 'Tomate', kcal: 18, p: 0.9, c: 3.9, f: 0.2, u: '1 tomate ≈ 120 g', ug: 120 },
+  { cat: 'Verduras', n: 'Lechuga', kcal: 15, p: 1.4, c: 2.9, f: 0.2 },
+  { cat: 'Verduras', n: 'Cebolla', kcal: 40, p: 1.1, c: 9.3, f: 0.1, u: '1 cebolla ≈ 150 g', ug: 150 },
+  { cat: 'Verduras', n: 'Pimentón', kcal: 26, p: 1, c: 6, f: 0.3 },
+  { cat: 'Verduras', n: 'Mezcla de verduras con brócoli', kcal: 35, p: 2, c: 6, f: 0.3 },
+  { cat: 'Verduras', n: 'Palmitos', kcal: 28, p: 2.5, c: 4.6, f: 0.6 },
+  { cat: 'Grasas', n: 'Palta', kcal: 160, p: 2, c: 8.5, f: 14.7, u: '½ palta ≈ 70 g', ug: 70 },
+  { cat: 'Grasas', n: 'Aceite de oliva o vegetal', kcal: 884, p: 0, c: 0, f: 100, u: '1 cdta = 5 g · 1 cda = 13 g', ug: 5 },
+  { cat: 'Grasas', n: 'Maní salado', kcal: 590, p: 25, c: 20, f: 50, u: '1 puñado ≈ 25 g', ug: 25 },
+  { cat: 'Grasas', n: 'Mayonesa', kcal: 680, p: 1, c: 1, f: 75, u: '1 cucharada ≈ 15 g', ug: 15 },
+  { cat: 'Grasas', n: 'Mantequilla', kcal: 717, p: 0.9, c: 0.1, f: 81, u: '1 cdta ≈ 5 g', ug: 5 },
+  { cat: 'Salsas', n: 'Salsa de tomate Pomarola', kcal: 45, p: 1.5, c: 8, f: 0.5 },
+  { cat: 'Salsas', n: 'Salsa de soya', kcal: 53, p: 8, c: 5, f: 0, u: '1 cucharada ≈ 15 ml', ug: 15 },
+  { cat: 'Salsas', n: 'Ketchup', kcal: 110, p: 1.2, c: 26, f: 0.1, u: '1 cucharada ≈ 15 g', ug: 15 },
+  { cat: 'Salsas', n: 'Mostaza', kcal: 66, p: 4, c: 5, f: 4, u: '1 cdta ≈ 5 g', ug: 5 }
+],
+
+/* Lo que vimos en las fotos y la boleta. cat: prot, lac, carb, veg, gras, otro */
+PANTRY: [
+  ['Huevos', '≈ 30', 'prot'], ['Carne molida 7%', 'bandejas de 500 g', 'prot'], ['Posta negra bistec', 'bandejas de 400 g', 'prot'],
+  ['Posta rosada', 'bandejas', 'prot'], ['Asiento de vacuno', '1,3 kg', 'prot'], ['Atún al agua', 'latas', 'prot'],
+  ['Jamón de pavo', '', 'prot'], ['Pollo rebozado', 'unidades de 100 g', 'prot'], ['Nuggets de pollo', '', 'prot'], ['Hamburguesas', 'pack', 'prot'],
+  ['Yogur Protein Soprole', '', 'lac'], ['Postre Goodnes Protein', '', 'lac'], ['Yogur batido Colún', '', 'lac'], ['Leche', '', 'lac'],
+  ['Queso gauda', '', 'lac'], ['Queso cheddar laminado', '', 'lac'], ['Mantequilla', '', 'lac'], ['Crema de leche', '', 'lac'],
+  ['Arroz', '', 'carb'], ['Spaghetti', '', 'carb'], ['Papas', '', 'carb'], ['Pan de hamburguesa', '', 'carb'], ['Harina', '', 'carb'],
+  ['Choclo congelado', '', 'carb'], ['Porotos granados', '', 'carb'], ['Papas congeladas', '', 'carb'],
+  ['Tomates', '', 'veg'], ['Lechuga', '', 'veg'], ['Cebolla morada', '', 'veg'], ['Cebollín', '', 'veg'], ['Ajo', '', 'veg'], ['Limones', '', 'veg'],
+  ['Pimentones congelados', '', 'veg'], ['Mezcla de verduras con brócoli', 'congelada', 'veg'], ['Sofrito congelado', '', 'veg'], ['Palmitos', '', 'veg'],
+  ['Plátanos', '', 'veg'], ['Frutillas', '', 'veg'], ['Cerezas', '', 'veg'], ['Arándanos congelados', '', 'veg'], ['Mix de berries congelados', '', 'veg'],
+  ['Palta', '', 'gras'], ['Aceite de oliva', '', 'gras'], ['Aceite vegetal', '', 'gras'], ['Maní salado', '', 'gras'],
+  ['Salsa Pomarola', '', 'otro'], ['Salsa de soya', '', 'otro'], ['Salsa de ostras', '', 'otro'], ['Mostaza', '', 'otro'], ['Mayonesa', '', 'otro'],
+  ['Ketchup', '', 'otro'], ['Orégano y especias', '', 'otro'], ['Alulosa', 'endulzante', 'otro'], ['Vinagre', '', 'otro'], ['Sal', '', 'otro']
+],
+
+COMPRAS: [
+  { n: 'Avena', why: 'desayunos con fibra, ideal para Estefanía' },
+  { n: 'Pechuga de pollo', why: 'proteína magra para variar la carne' },
+  { n: 'Pan integral o marraqueta integral', why: 'mejor que el pan de hamburguesa' },
+  { n: 'Lentejas o garbanzos', why: 'fibra y proteína' },
+  { n: 'Quesillo o queso fresco light', why: 'proteína para colaciones' },
+  { n: 'Yogur Protein o natural sin azúcar', why: 'en vez de los batidos azucarados' },
+  { n: 'Merluza o jurel', why: 'pescado 2 veces por semana' },
+  { n: 'Verduras frescas (zapallo italiano, zanahoria, espinaca)', why: 'más volumen con pocas calorías' },
+  { n: 'Agua mineral o bebidas zero', why: 'en vez de bebidas con azúcar' }
+],
+
+/* Recetas: per = macros por porción. k = palabra para buscar en el inventario */
+RECIPES: [
+  { id: 'd1', tipo: 'Desayuno', para: 'Emilio', name: 'Revuelto con pan y plátano', time: 10, servings: 1, per: { kcal: 585, p: 41, c: 68, f: 18 },
+    ing: [{ q: '3', n: 'huevos', k: 'huevo' }, { q: '1 (60 g)', n: 'pan de hamburguesa', k: 'pan' }, { q: '1 pote', n: 'yogur Protein', k: 'protein' }, { q: '1 (120 g)', n: 'plátano', k: 'plátano' }],
+    steps: ['Bate los huevos con sal y cuécelos en sartén antiadherente a fuego medio.', 'Tuesta el pan y rellénalo con el revuelto.', 'Acompaña con el yogur y el plátano.'] },
+  { id: 'd2', tipo: 'Desayuno', para: 'Los dos', name: 'Tortilla de claras con jamón de pavo', time: 10, servings: 1, per: { kcal: 415, p: 37, c: 35, f: 14 },
+    why: 'Estefanía: sin pan queda en 255 kcal, 31 g de proteína y 5 g de carbohidratos.',
+    ing: [{ q: '2', n: 'huevos', k: 'huevo' }, { q: '3 (100 g)', n: 'claras', k: 'huevo' }, { q: '2 láminas (40 g)', n: 'jamón de pavo', k: 'jamón' }, { q: '80 g', n: 'tomate', k: 'tomate' }, { q: '1 (60 g)', n: 'pan de hamburguesa', k: 'pan' }],
+    steps: ['Bate huevos y claras con sal y orégano.', 'Agrega el jamón picado y el tomate en cubos.', 'Cocina tapado a fuego bajo 4-5 minutos y da vuelta.'] },
+  { id: 'd3', tipo: 'Desayuno', para: 'Los dos', name: 'Panqueques de plátano y huevo', time: 15, servings: 1, per: { kcal: 530, p: 32, c: 66, f: 16 },
+    why: 'Estefanía: usa ½ plátano y 15 g de harina (≈ 410 kcal, 30 g de carbohidratos menos).',
+    ing: [{ q: '1 (120 g)', n: 'plátano maduro', k: 'plátano' }, { q: '2', n: 'huevos', k: 'huevo' }, { q: '30 g', n: 'harina', k: 'harina' }, { q: '1 cdta', n: 'aceite', k: 'aceite' }, { q: '1 pote', n: 'yogur Protein (encima)', k: 'protein' }, { q: '50 g', n: 'berries congelados', k: 'berries' }],
+    steps: ['Muele el plátano con un tenedor y mézclalo con los huevos y la harina.', 'Cocina cucharadas de mezcla en sartén con unas gotas de aceite, 2 minutos por lado.', 'Sirve con el yogur y los berries; endulza con alulosa si quieres.'] },
+  { id: 'd4', tipo: 'Desayuno', para: 'Estefanía', name: 'Bowl de yogur Protein, frutas y maní', time: 3, servings: 1, per: { kcal: 350, p: 35, c: 36, f: 10 },
+    ing: [{ q: '2 potes', n: 'yogur Protein', k: 'protein' }, { q: '100 g', n: 'frutillas', k: 'frutilla' }, { q: '50 g', n: 'arándanos', k: 'arándano' }, { q: '15 g', n: 'maní', k: 'maní' }],
+    steps: ['Pon el yogur en un bowl.', 'Agrega la fruta picada y el maní.', 'Canela encima si quieres.'] },
+  { id: 'd5', tipo: 'Desayuno', para: 'Estefanía', name: 'Huevos con palta y queso (bajo en carbohidratos)', time: 8, servings: 1, per: { kcal: 390, p: 28, c: 16, f: 25 },
+    ing: [{ q: '2', n: 'huevos', k: 'huevo' }, { q: '60 g', n: 'palta', k: 'palta' }, { q: '80 g', n: 'tomate', k: 'tomate' }, { q: '1 lámina (15 g)', n: 'queso gauda', k: 'gauda' }, { q: '1', n: 'postre Goodnes Protein', k: 'goodnes' }],
+    steps: ['Cocina los huevos a la plancha o revueltos.', 'Sirve con la palta, el tomate y el queso.', 'El postre Protein de acompañamiento o a media mañana.'] },
+  { id: 'd6', tipo: 'Desayuno', para: 'Emilio', name: 'Sándwich de atún y huevo', time: 10, servings: 1, per: { kcal: 425, p: 29, c: 61, f: 9 },
+    ing: [{ q: '1 (60 g)', n: 'pan de hamburguesa', k: 'pan' }, { q: '½ lata (60 g)', n: 'atún al agua', k: 'atún' }, { q: '1', n: 'huevo duro', k: 'huevo' }, { q: '80 g', n: 'tomate y lechuga', k: 'tomate' }, { q: '1 cdta', n: 'mostaza', k: 'mostaza' }, { q: '1', n: 'plátano', k: 'plátano' }],
+    steps: ['Cuece el huevo 10 minutos y pícalo.', 'Mézclalo con el atún y la mostaza.', 'Arma el sándwich con tomate y lechuga; el plátano de postre.'] },
+  { id: 'd7', tipo: 'Desayuno', para: 'Emilio', name: 'Batido de plátano con leche y yogur Protein', time: 3, servings: 1, per: { kcal: 380, p: 27, c: 51, f: 10 },
+    why: 'Rápido para días apurados. Para Estefanía conviene más el bowl de yogur Protein.',
+    ing: [{ q: '250 ml', n: 'leche', k: 'leche' }, { q: '1', n: 'plátano', k: 'plátano' }, { q: '1 pote', n: 'yogur Protein', k: 'protein' }, { q: '10 g', n: 'maní', k: 'maní' }],
+    steps: ['Pon todo en la licuadora.', 'Licúa 30 segundos con hielo si quieres.'] },
+  { id: 'a1', tipo: 'Almuerzo o cena', para: 'Los dos', name: 'Bistec de posta negra con arroz y ensalada', time: 20, servings: 1, per: { kcal: 635, p: 52, c: 68, f: 17 },
+    why: 'Porción de Emilio. Estefanía: 150 g de posta, 100 g de arroz y más ensalada (≈ 445 kcal, 39 g de proteína, 41 g de carbohidratos).',
+    ing: [{ q: '200 g crudo', n: 'posta negra', k: 'posta negra' }, { q: '200 g cocido (70 g crudo)', n: 'arroz', k: 'arroz' }, { q: '200 g', n: 'tomate, lechuga y cebolla', k: 'tomate' }, { q: '1 cdta', n: 'aceite de oliva', k: 'oliva' }, { q: '50 g', n: 'palta', k: 'palta' }],
+    steps: ['Seca la posta, sal y pimienta, y cocínala en sartén muy caliente 2-3 minutos por lado.', 'Cuece el arroz (1 taza de arroz por 2 de agua, 15 minutos tapado).', 'Arma la ensalada con limón, el aceite y la palta.'] },
+  { id: 'a2', tipo: 'Almuerzo o cena', para: 'Emilio', name: 'Spaghetti a la boloñesa fit', time: 25, servings: 1, per: { kcal: 590, p: 43, c: 64, f: 18 },
+    ing: [{ q: '150 g crudo', n: 'carne molida 7%', k: 'molida' }, { q: '100 g', n: 'salsa Pomarola', k: 'pomarola' }, { q: '55 g crudo', n: 'spaghetti', k: 'spaghetti' }, { q: '150 g', n: 'mezcla de verduras', k: 'verduras' }, { q: '1 cdta', n: 'aceite', k: 'aceite' }, { q: '', n: 'cebolla, ajo y orégano', k: 'cebolla' }],
+    steps: ['Sofríe cebolla y ajo con el aceite, agrega la carne y dórala.', 'Suma la salsa y el orégano; cocina 10 minutos.', 'Cuece la pasta al dente y saltea las verduras aparte.'] },
+  { id: 'a3', tipo: 'Almuerzo o cena', para: 'Los dos', name: 'Salteado de posta rosada al wok', time: 20, servings: 1, per: { kcal: 495, p: 41, c: 56, f: 11 },
+    why: 'Estefanía: 80 g de arroz en vez de 150 g (≈ 405 kcal y 39 g de carbohidratos).',
+    ing: [{ q: '150 g crudo', n: 'posta rosada en tiras', k: 'posta rosada' }, { q: '200 g', n: 'mezcla de verduras con brócoli', k: 'brócoli' }, { q: '1 cda', n: 'salsa de soya', k: 'soya' }, { q: '2 cdtas', n: 'salsa de ostras', k: 'ostras' }, { q: '1 cdta', n: 'aceite', k: 'aceite' }, { q: '150 g cocido', n: 'arroz', k: 'arroz' }],
+    steps: ['Saltea la carne en sartén muy caliente con el aceite 3 minutos y sácala.', 'Saltea las verduras congeladas 5 minutos.', 'Vuelve a poner la carne, agrega soya y salsa de ostras y sirve sobre el arroz.'] },
+  { id: 'a4', tipo: 'Almuerzo o cena', para: 'Los dos', name: 'Pino con choclo al horno (pastel de choclo fit)', time: 35, servings: 1, per: { kcal: 445, p: 39, c: 42, f: 16 },
+    ing: [{ q: '130 g crudo', n: 'carne molida 7%', k: 'molida' }, { q: '80 g', n: 'cebolla', k: 'cebolla' }, { q: '50 g', n: 'sofrito congelado', k: 'sofrito' }, { q: '150 g', n: 'choclo', k: 'choclo' }, { q: '1', n: 'huevo duro', k: 'huevo' }],
+    steps: ['Haz el pino: cebolla, sofrito y carne con comino y ají color.', 'Muele el choclo cocido con un poco de leche o agua y sal.', 'En una fuente pon el pino, el huevo en rodajas y cubre con choclo; horno 15-20 minutos.'] },
+  { id: 'a5', tipo: 'Almuerzo o cena', para: 'Estefanía', name: 'Ensalada de atún, porotos granados y palmitos', time: 10, servings: 1, per: { kcal: 375, p: 42, c: 37, f: 7 },
+    ing: [{ q: '1 lata (120 g)', n: 'atún al agua', k: 'atún' }, { q: '120 g cocidos', n: 'porotos granados', k: 'porotos' }, { q: '100 g', n: 'tomate', k: 'tomate' }, { q: '30 g', n: 'cebolla morada', k: 'cebolla' }, { q: '50 g', n: 'palmitos', k: 'palmito' }, { q: '1 cdta', n: 'aceite de oliva y limón', k: 'oliva' }],
+    steps: ['Pica tomate, cebolla y palmitos.', 'Mezcla con el atún escurrido y los porotos.', 'Aliña con aceite, limón, sal y orégano.'] },
+  { id: 'a6', tipo: 'Almuerzo o cena', para: 'Los dos', name: 'Tortilla de papas al horno', time: 35, servings: 1, per: { kcal: 415, p: 24, c: 46, f: 15 },
+    why: 'Súmale una lata de atún o ensalada con huevo para llegar a 50 g de proteína.',
+    ing: [{ q: '200 g', n: 'papa cocida', k: 'papa' }, { q: '2', n: 'huevos', k: 'huevo' }, { q: '2', n: 'claras', k: 'huevo' }, { q: '50 g', n: 'cebolla', k: 'cebolla' }, { q: '1 cdta', n: 'aceite', k: 'aceite' }],
+    steps: ['Cuece las papas en rodajas finas y sofríe la cebolla.', 'Bate huevos y claras con sal, mezcla con las papas y la cebolla.', 'Hornea en fuente aceitada 20 minutos a 200 °C.'] },
+  { id: 'a7', tipo: 'Almuerzo o cena', para: 'Emilio', name: 'Hamburguesa casera fit', time: 15, servings: 1, per: { kcal: 440, p: 39, c: 34, f: 17 },
+    why: 'Para el fin de semana: más proteína y menos grasa que la hamburguesa del pack.',
+    ing: [{ q: '150 g crudo', n: 'carne molida 7%', k: 'molida' }, { q: '1 (60 g)', n: 'pan de hamburguesa', k: 'pan' }, { q: '80 g', n: 'tomate, lechuga y cebolla', k: 'tomate' }, { q: '1 lámina', n: 'queso cheddar', k: 'cheddar' }, { q: '1 cdta', n: 'mostaza', k: 'mostaza' }],
+    steps: ['Forma la hamburguesa con la carne, sal y pimienta.', 'Cocínala en sartén caliente 3-4 minutos por lado y pon el queso al final.', 'Arma con el pan tostado y las verduras.'] },
+  { id: 'a8', tipo: 'Almuerzo o cena', para: 'Estefanía', name: 'Carne molida con verduras y arroz', time: 20, servings: 1, per: { kcal: 465, p: 34, c: 48, f: 15 },
+    ing: [{ q: '130 g crudo', n: 'carne molida 7%', k: 'molida' }, { q: '200 g', n: 'pimentón, cebolla y brócoli', k: 'pimentón' }, { q: '130 g cocido', n: 'arroz', k: 'arroz' }, { q: '1 cdta', n: 'aceite', k: 'aceite' }],
+    steps: ['Dora la carne con el aceite y condimenta con comino y orégano.', 'Agrega las verduras y saltea 5-6 minutos.', 'Sirve con el arroz y camina 10-15 minutos después.'] },
+  { id: 'c1', tipo: 'Colación', para: 'Emilio', name: 'Pre-entreno: sándwich de atún y frutillas', time: 5, servings: 1, per: { kcal: 350, p: 37, c: 44, f: 4 },
+    ing: [{ q: '1', n: 'pan de hamburguesa', k: 'pan' }, { q: '1 lata (120 g)', n: 'atún al agua', k: 'atún' }, { q: '', n: 'tomate', k: 'tomate' }, { q: '150 g', n: 'frutillas', k: 'frutilla' }],
+    steps: ['Arma el sándwich con el atún y el tomate.', 'Cómelo 60-90 minutos antes del gimnasio con las frutillas.'] },
+  { id: 'c2', tipo: 'Colación', para: 'Estefanía', name: 'Yogur Protein con berries y maní', time: 2, servings: 1, per: { kcal: 200, p: 18, c: 21, f: 6 },
+    ing: [{ q: '1 pote', n: 'yogur Protein', k: 'protein' }, { q: '80 g', n: 'berries congelados', k: 'berries' }, { q: '10 g', n: 'maní', k: 'maní' }],
+    steps: ['Mezcla el yogur con los berries (si están congelados, déjalos 10 minutos antes).', 'Agrega el maní y canela.'] }
+]
+};
