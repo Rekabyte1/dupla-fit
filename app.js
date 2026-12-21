@@ -385,7 +385,7 @@ function buildPlate(uid, slot, ids) {
 }
 function qty(b, g) {
   if (b.id === 'huevo') return `${g / 50} huevo${g > 50 ? 's' : ''}`;
-  if (b.id === 'whey') return `${half(g / 30)} scoop (${g} g) de proteína en polvo`;
+  if (b.id === 'whey') return `${half(g / S.wh.g)} scoop (${g} g) de proteína en polvo`;
   if (b.id === 'yogur' || b.id === 'goodnes') return `${g / b.unit} ${g > b.unit ? 'potes' : 'pote'} de ${b.n}`;
   if (b.id === 'atun') return `${half(g / 120)} lata${g > 120 ? 's' : ''} de atún (${g} g escurrido)`;
   if (b.id === 'pan') return `${half(g / 60)} pan${g > 60 ? 'es' : ''} (${g} g)`;
@@ -429,7 +429,7 @@ function vArmar() {
   <div class="chips" role="group" aria-label="Qué comida" style="margin-top:8px">${SLOTS.map(s => `<button data-act="b-slot" data-v="${s}" aria-pressed="${B.slot === s}">${s}</button>`).join('')}</div>
   <div class="chips" style="margin-top:8px"><button data-act="b-both" aria-pressed="${B.both}">Porciones para los dos</button></div></div>`;
   h += `<div class="card"><div class="hd"><h2>¿Qué tienes?</h2>${B.sel.length ? '<button class="btn ghost" data-act="b-clear">Limpiar</button>' : ''}</div>${BG.map(([g, l]) => `<div class="cat">${l}</div><div class="chips">${BI.filter(b => b.g === g).map(b => `<button data-act="b-tog" data-id="${b.id}" aria-pressed="${B.sel.includes(b.id)}">${esc(b.n)}${pantryHas(b.k) ? '' : ' ·'}</button>`).join('')}</div>`).join('')}<p class="sm mute" style="margin:10px 0 0">El punto (·) marca lo que no está en tu despensa.</p></div>`;
-  if (!B.sel.length) return h + `<div class="card empty"><h3>Elige al menos una proteína</h3><p class="sm mute">Por ejemplo: pollo + arroz + mezcla de verduras.</p></div>`;
+  if (!B.sel.length) return h + `<div class="card empty"><h3>Elige al menos una proteína</h3><p class="sm mute">Por ejemplo: pechuga de pollo + arroz + mezcla de verduras.</p></div>` + wheyCard();
   const st = plateStyles(B.sel), style = st[Math.min(B.style, st.length - 1)], mine = buildPlate(S.uid, B.slot, B.sel), hers = B.both && pid ? buildPlate(pid, B.slot, B.sel) : null;
   const plateHtml = (who, r) => `<div><b>${esc(who)}</b><ul class="exl" style="margin-top:4px">${r.items.map(it => `<li>${esc(qty(it.b, it.g))}</li>`).join('')}</ul><div class="mac" style="margin-top:6px"><span><b>${fmt(r.tot.kcal)}</b> kcal</span><span>P <b>${fmt(r.tot.p)}</b> g</span><span>C <b>${fmt(r.tot.c)}</b> g</span><span>G <b>${fmt(r.tot.f)}</b> g</span></div><div class="sm mute">Meta de esta comida: ${fmt(r.T.kcal)} kcal · ${fmt(r.T.p)} g de proteína</div>${r.T.kcal - r.tot.kcal > 120 ? `<div class="sm" style="color:var(--acc2)">Faltan ≈ ${fmt(r.T.kcal - r.tot.kcal)} kcal: suma un carbohidrato (pan, avena, arroz, papa) o fruta.</div>` : r.T.p - r.tot.p > 10 ? `<div class="sm" style="color:var(--acc2)">Faltan ≈ ${fmt(r.T.p - r.tot.p)} g de proteína: suma otra proteína.</div>` : ''}</div>`;
   h += `<div class="card rec"><div class="chips" role="group" aria-label="Cómo prepararlo">${st.map((x, i) => `<button data-act="b-style" data-i="${i}" aria-pressed="${x === style}">${esc(x.n)}</button>`).join('')}</div>
@@ -439,7 +439,36 @@ function vArmar() {
   ${hers && cookTotal(mine, hers) ? `<p class="status sm" style="margin:10px 0 0"><b>Cocinen en total:</b> ${esc(cookTotal(mine, hers))}</p>` : ''}
   <details open><summary>Preparación</summary><ol>${style.s.map(x => `<li>${esc(x)}</li>`).join('')}</ol></details>
   <div class="btns" style="margin-top:10px"><button class="btn pri" data-act="b-use">Usar en mi ${esc(B.slot.toLowerCase())} de ${esc(when)}</button><button class="btn" data-act="b-ate">Lo comí ahora</button></div></div>`;
-  return h;
+  return h + wheyCard();
+}
+/* proteína en polvo: tamaño del scoop del tarro y combinaciones con gramos */
+const WHEY = 'Proteína en polvo (whey)';
+function applyWhey() {
+  const w = S.wh, f = food(WHEY), b = BI.find(x => x.id === 'whey');
+  if (f) { f.kcal = Math.round(w.kcal / w.g * 1000) / 10; f.p = Math.round(w.p / w.g * 1000) / 10; f.u = `1 scoop ≈ ${w.g} g · ${d1(w.p)} g de proteína (según tu tarro)`; f.ug = w.g; }
+  if (b) { b.unit = Math.max(5, Math.round(w.g / 2)); b.max = b.unit * 3; }
+}
+function combos() {
+  const g = S.wh.g, h2 = Math.max(5, Math.round(g / 2)), L = 'Leche semidescremada';
+  return [
+    { n: 'Solo con agua', d: `1 scoop (${g} g) + 300 ml de agua fría`, it: [[WHEY, g]], para: 'Los dos', t: 'El más liviano. Sirve como post-entreno si la comida está cerca.' },
+    { n: 'Batido de frutillas', d: `1 scoop (${g} g) + 150 g de frutillas + 250 ml de agua`, it: [[WHEY, g], ['Frutillas', 150]], para: 'Estefanía', t: 'Poca azúcar: la mejor opción para Estefanía.' },
+    { n: 'Berries y maní', d: `½ scoop (${h2} g) + 80 g de berries + 10 g de maní, con agua o en yogur`, it: [[WHEY, h2], ['Mix de berries congelados', 80], ['Maní salado', 10]], para: 'Estefanía' },
+    { n: 'Yogur con proteína', d: `1 yogur Protein (155 g) + ½ scoop (${h2} g)`, it: [['Yogur Protein (tipo Soprole)', 155], [WHEY, h2]], para: 'Los dos', t: 'Colación con mucha proteína.' },
+    { n: 'Con leche', d: `1 scoop (${g} g) + 250 ml de leche semidescremada`, it: [[WHEY, g], [L, 250]], para: 'Emilio' },
+    { n: 'Batido de plátano', d: `1 scoop (${g} g) + 1 plátano (120 g) + 250 ml de leche`, it: [[WHEY, g], ['Plátano', 120], [L, 250]], para: 'Emilio', t: 'Desayuno rápido o post-entreno.' },
+    { n: 'Post-entreno', d: `1 scoop (${g} g) + 1 plátano (120 g) + agua`, it: [[WHEY, g], ['Plátano', 120]], para: 'Emilio', t: 'Si la cena va a tardar más de una hora.' },
+    { n: 'Avena proteica', d: `40 g de avena + 1 scoop (${g} g) + 100 g de frutillas, cocida en agua`, it: [['Avena', 40], [WHEY, g], ['Frutillas', 100]], para: 'Los dos', t: 'Si compran avena.' }
+  ].map(c => ({ ...c, m: c.it.reduce((a, [n, gr]) => { const m = foodMac(food(n), gr); return { kcal: a.kcal + m.kcal, p: a.p + m.p, c: a.c + m.c, f: a.f + m.f }; }, { kcal: 0, p: 0, c: 0, f: 0 }) }));
+}
+function wheyCard() {
+  const w = S.wh, me = P().name, list = combos().map((c, i) => ({ c, i })).sort((a, b) => ((b.c.para === me) - (a.c.para === me)));
+  return `<div class="card" id="whey"><details ${S.bld.sel.includes('whey') ? 'open' : ''}><summary><h2 style="display:inline">Proteína en polvo: combinaciones</h2></summary>
+  <p class="sm" style="margin:10px 0 8px"><b>Tu tarro:</b> mira la tabla nutricional («porción» o «medida») y ajusta si tu scoop es distinto.</p>
+  <div class="g4" style="grid-template-columns:repeat(3,minmax(0,1fr))"><label class="f">g por scoop<input id="wg" data-in="wh" inputmode="decimal" value="${esc(w.g)}"></label><label class="f">Proteína (g)<input id="wp" data-in="wh" inputmode="decimal" value="${esc(w.p)}"></label><label class="f">Calorías<input id="wk" data-in="wh" inputmode="decimal" value="${esc(w.kcal)}"></label></div>
+  <p class="status sm" style="margin:10px 0 0"><b>Cuánta tomar:</b> Emilio, hasta 2 scoops al día (por ejemplo, desayuno o colación y post-entreno). Estefanía, 1 scoop al día, con agua o yogur y fruta baja en azúcar. La mayor parte de la proteína debe venir de la comida.</p>
+  ${list.map(({ c, i }) => `<div class="meal" style="grid-template-columns:minmax(0,1fr) auto"><div><div class="n">${esc(c.n)} <span class="tag" style="background:var(--bg);color:var(--ink)">${c.para === 'Los dos' ? 'Los dos' : esc(c.para)}</span></div><div class="sm">${esc(c.d)}</div>${macLine(c.m)}${c.t ? `<div class="sm mute">${esc(c.t)}</div>` : ''}</div><button class="btn" data-act="combo" data-i="${i}">Lo tomé</button></div>`).join('')}
+  </details></div>`;
 }
 function cookTotal(mine, hers) {
   const parts = mine.items.filter(it => (it.b.g === 'prot' || it.b.g === 'carb') && !it.b.unit).map(it => {
@@ -627,6 +656,7 @@ const A = {
   'b-style': el => { S.bld.style = r0(el.dataset.i); render(); },
   'b-use': () => useBuilt(false),
   'b-ate': () => useBuilt(true),
+  combo: el => { const c = combos()[r0(el.dataset.i)]; if (!c) return; editDay(d => { (d.extra || (d.extra = [])).push({ n: c.n + ' (proteína)', kcal: r0(c.m.kcal), p: r0(c.m.p), c: r0(c.m.c), f: r0(c.m.f) }); }, todayKey()); toast(`Sumé ${fmt(c.m.kcal)} kcal y ${fmt(c.m.p)} g de proteína a tu día`); },
   thaw: () => { Object.assign(S.bld, { date: tomorrowKey(), slot: 'Almuerzo', style: 0 }); S.tab = 'coc'; S.seg = 'armar'; window.scrollTo(0, 0); render(); },
   'swap-open': el => { const m = S.plan.meals[r0(el.dataset.i)], slot = SLOTS.find(s => slotMeal([m], s) === 0) || 'Almuerzo'; Object.assign(S.bld, { date: S.date, slot, style: 0 }); S.tab = 'coc'; S.seg = 'armar'; window.scrollTo(0, 0); render(); },
   unswap: el => { const i = el.dataset.i; editDay(d => { if (d.swap) delete d.swap[i]; if (d.meals) delete d.meals[i]; }); render(); toast('Volvió la comida del plan'); },
@@ -680,6 +710,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   const el = e.target, k = el.dataset?.in; if (!k) return;
   if (k === 'routine' && el.value !== '') { const rt = S.plan.week[el.value]; editDay(d => { d.work = workFromPlan(S.date, rt); }); render(); toast(`Rutina: ${rt.title}`); }
+  else if (k === 'wh') { const g = num($('#wg')?.value), p = num($('#wp')?.value), kc = num($('#wk')?.value); if (g > 0 && p > 0 && kc > 0 && p <= g) { S.wh = { g, p, kcal: kc }; LS.set('whey', S.wh); applyWhey(); render(); toast('Scoop actualizado'); } else toast('Revisa los números del scoop'); }
   else if (['wfrom', 'wto', 'wevery', 'wglass', 'gym'].includes(k)) {
     S.plan.water = { from: '08:00', to: '22:00', every: 2, glass: 250, ...(S.plan.water || {}) };
     if (k === 'wfrom') S.plan.water.from = el.value; if (k === 'wto') S.plan.water.to = el.value; if (k === 'wevery') S.plan.water.every = num(el.value); if (k === 'wglass') S.plan.water.glass = num(el.value); if (k === 'gym') S.plan.gymTime = el.value;
@@ -687,7 +718,7 @@ document.addEventListener('change', e => {
   }
 });
 /* aviso de versión nueva: compara con version.json sin caché */
-const APP_V = 7;
+const APP_V = 8;
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
@@ -709,6 +740,7 @@ if (!Array.isArray(S.pantry)) { S.pantry = seedPantry(); savePantry(); }
 if (LS.get('pantryV', 1) < 2) { for (const [n, q, cat] of [['Pechuga de pollo', 'congelada', 'prot'], ['Proteína en polvo', 'tarro', 'prot']]) if (!S.pantry.some(x => norm(x.n) === norm(n))) S.pantry.push({ id: rid(), n, q, cat }); savePantry(); LS.set('pantryV', 3); }
 if (LS.get('pantryV', 1) < 3) { S.pantry.forEach(x => { if (norm(x.n) === 'pollo') { x.n = 'Pechuga de pollo'; x.q = x.q === 'congelado' ? 'congelada' : x.q; } }); savePantry(); LS.set('pantryV', 3); }
 { const sel = LS.get('bld', []); if (Array.isArray(sel)) S.bld.sel = sel.filter(id => BI.some(b => b.id === id)); }
+{ const w = LS.get('whey', null); S.wh = w && num(w.g) > 0 && num(w.p) > 0 && num(w.kcal) > 0 ? w : { g: 30, p: 22.5, kcal: 114 }; applyWhey(); }
 const me0 = LS.get('me', null);
 if (me0 && D.PROFILES[me0]) login(me0);
 try { navigator.storage?.persist?.(); } catch {}
