@@ -319,7 +319,6 @@ const BI = [
   { id: 'rosada', g: 'prot', n: 'Posta rosada', f: 'Posta rosada cruda', k: 'posta rosada', how: 'cruda' },
   { id: 'molida', g: 'prot', n: 'Carne molida 7%', f: 'Carne molida 7% cruda', k: 'molida', how: 'cruda' },
   { id: 'pechuga', g: 'prot', n: 'Pechuga de pollo', f: 'Pechuga de pollo cruda', k: 'pollo', how: 'cruda' },
-  { id: 'trutro', g: 'prot', n: 'Trutro de pollo', f: 'Pollo trutro deshuesado crudo', k: 'pollo', how: 'crudo, sin piel' },
   { id: 'atun', g: 'prot', n: 'Atún al agua', f: 'Atún al agua escurrido', k: 'atún', unit: 60, max: 240 },
   { id: 'huevo', g: 'prot', n: 'Huevos', f: 'Huevo entero', k: 'huevo', unit: 50, max: 200 },
   { id: 'whey', g: 'prot', n: 'Proteína en polvo', f: 'Proteína en polvo (whey)', k: 'proteína en polvo', unit: 15, max: 45 },
@@ -401,7 +400,7 @@ function plateStyles(ids) {
   const has = id => ids.includes(id), names = g => ids.map(id => BI.find(b => b.id === id)).filter(b => b && b.g === g).map(b => b.n.toLowerCase());
   const P = names('prot').join(' y ') || 'la proteína', C = names('carb').join(' y '), V = names('veg').join(' y ') || 'verduras', F = names('fruta').join(' y ');
   const cPrep = ids.map(id => CARB_PREP[id]).filter(Boolean);
-  const meat = ['posta', 'rosada', 'molida', 'pechuga', 'trutro'].some(has), out = [];
+  const meat = ['posta', 'rosada', 'molida', 'pechuga'].some(has), out = [];
   const withC = C ? ` con ${C}` : '';
   if (has('molida') && (has('pasta') || has('arroz'))) out.push({ n: `${C.replace(/^./, c => c.toUpperCase())} con salsa de carne`, s: ['Sofríe cebolla y ajo, agrega la carne molida y dórala.', 'Suma salsa de tomate y orégano; cocina 10 minutos.', ...cPrep, `Sirve con ${V} al lado.`] });
   if (meat) {
@@ -688,7 +687,7 @@ document.addEventListener('change', e => {
   }
 });
 /* aviso de versión nueva: compara con version.json sin caché */
-const APP_V = 6;
+const APP_V = 7;
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
@@ -707,7 +706,8 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 /* ---------- arranque ---------- */
 S.pantry = LS.get('pantry', null);
 if (!Array.isArray(S.pantry)) { S.pantry = seedPantry(); savePantry(); }
-if (LS.get('pantryV', 1) < 2) { for (const [n, q, cat] of [['Pollo', 'congelado', 'prot'], ['Proteína en polvo', 'tarro', 'prot']]) if (!S.pantry.some(x => norm(x.n) === norm(n))) S.pantry.push({ id: rid(), n, q, cat }); savePantry(); LS.set('pantryV', 2); }
+if (LS.get('pantryV', 1) < 2) { for (const [n, q, cat] of [['Pechuga de pollo', 'congelada', 'prot'], ['Proteína en polvo', 'tarro', 'prot']]) if (!S.pantry.some(x => norm(x.n) === norm(n))) S.pantry.push({ id: rid(), n, q, cat }); savePantry(); LS.set('pantryV', 3); }
+if (LS.get('pantryV', 1) < 3) { S.pantry.forEach(x => { if (norm(x.n) === 'pollo') { x.n = 'Pechuga de pollo'; x.q = x.q === 'congelado' ? 'congelada' : x.q; } }); savePantry(); LS.set('pantryV', 3); }
 { const sel = LS.get('bld', []); if (Array.isArray(sel)) S.bld.sel = sel.filter(id => BI.some(b => b.id === id)); }
 const me0 = LS.get('me', null);
 if (me0 && D.PROFILES[me0]) login(me0);

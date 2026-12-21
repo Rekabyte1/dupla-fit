@@ -209,7 +209,6 @@ FOODS: [
   { cat: 'Proteínas', n: 'Asiento de vacuno crudo', kcal: 200, p: 19, c: 0, f: 13 },
   { cat: 'Proteínas', n: 'Atún al agua escurrido', kcal: 110, p: 25, c: 0, f: 1, u: '1 lata ≈ 120 g escurrido', ug: 120 },
   { cat: 'Proteínas', n: 'Pechuga de pollo cruda', kcal: 110, p: 23, c: 0, f: 1.5, u: '1 pechuga ≈ 200 g', ug: 200 },
-  { cat: 'Proteínas', n: 'Pollo trutro deshuesado crudo', kcal: 120, p: 20, c: 0, f: 4.5, u: 'sin piel · 1 trutro ≈ 120 g', ug: 120 },
   { cat: 'Proteínas', n: 'Proteína en polvo (whey)', kcal: 380, p: 75, c: 8, f: 6, u: '1 scoop ≈ 30 g (revisa tu tarro)', ug: 30 },
   { cat: 'Proteínas', n: 'Jamón de pavo', kcal: 110, p: 18, c: 2, f: 3.5, u: '1 lámina ≈ 20 g', ug: 20 },
   { cat: 'Proteínas', n: 'Pollo rebozado (tipo Sadia)', kcal: 230, p: 12, c: 15, f: 14, u: '1 unidad = 100 g', ug: 100 },
@@ -254,7 +253,7 @@ FOODS: [
 
 /* Lo que vimos en las fotos y la boleta. cat: prot, lac, carb, veg, gras, otro */
 PANTRY: [
-  ['Huevos', '≈ 30', 'prot'], ['Pollo', 'congelado', 'prot'], ['Proteína en polvo', 'tarro', 'prot'], ['Carne molida 7%', 'bandejas de 500 g', 'prot'], ['Posta negra bistec', 'bandejas de 400 g', 'prot'],
+  ['Huevos', '≈ 30', 'prot'], ['Pechuga de pollo', 'congelada', 'prot'], ['Proteína en polvo', 'tarro', 'prot'], ['Carne molida 7%', 'bandejas de 500 g', 'prot'], ['Posta negra bistec', 'bandejas de 400 g', 'prot'],
   ['Posta rosada', 'bandejas', 'prot'], ['Asiento de vacuno', '1,3 kg', 'prot'], ['Atún al agua', 'latas', 'prot'],
   ['Jamón de pavo', '', 'prot'], ['Pollo rebozado', 'unidades de 100 g', 'prot'], ['Nuggets de pollo', '', 'prot'], ['Hamburguesas', 'pack', 'prot'],
   ['Yogur Protein Soprole', '', 'lac'], ['Postre Goodnes Protein', '', 'lac'], ['Yogur batido Colún', '', 'lac'], ['Leche', '', 'lac'],
