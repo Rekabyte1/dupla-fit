@@ -168,6 +168,7 @@ function vHoy() {
   let h = `<div class="card">${weekStrip()}</div>`;
   h += `<div class="card"><div class="hero">${ring(e.kcal, g.kcal)}<div class="bars">${bar('Proteína', e.p, g.p, 'var(--acc)')}${bar('Carbohidratos', e.c, g.c, '#f2a93b')}${bar('Grasas', e.f, g.f, 'var(--b)')}</div></div>${leftLine(e, g)}</div>`;
   h += askCard();
+  h += schedCard();
   h += `<div class="card water"><div class="hd"><div><div class="wbig">${fmt(water)} <span class="sm">/ ${fmt(g.water)} ml</span></div><div class="sm mute">Agua · vaso de ${glass} ml</div></div>${water >= g.water ? '<span class="tag">Meta lograda</span>' : ''}</div>
   <div class="glasses">${Array.from({ length: nG }, (_, i) => `<button data-act="glass" data-i="${i}" aria-label="Vaso ${i + 1}">${ICON.glass(i < filled)}</button>`).join('')}</div>
   <div class="btns"><button class="btn w" data-act="water" data-n="${glass}">+ ${glass} ml</button><button class="btn" data-act="water" data-n="500">+ 500 ml</button><button class="btn ghost" data-act="water" data-n="-${glass}" aria-label="Quitar un vaso">−</button></div></div>`;
@@ -178,7 +179,7 @@ function vHoy() {
   h += `<div class="card"><div class="hd"><h2>Comidas</h2><button class="btn" data-act="add-food">+ Agregar</button></div>`;
   plan.meals.forEach((pm, i) => {
     const sw = d.swap?.[i], m = sw || pm, ate = d.meals?.[i], done = !!ate, adj = ate && Math.abs(num(ate.kcal) - num(m.kcal)) > 5;
-    h += `<div class="meal"><button class="chk" data-act="meal" data-i="${i}" aria-pressed="${done}" aria-label="Marcar ${esc(m.n)}">${ICON.check}</button><div><div class="n">${esc(pm.t || '')} · ${esc(sw ? `${pm.n}: ${sw.n}` : pm.n || 'Comida')}${sw ? ' <span class="tag">Cambiada</span>' : ''}${adj ? ' <span class="tag">Ajustada</span>' : ''}</div>${m.d ? `<div class="sm">${esc(m.d)}</div>` : ''}${macLine(m)}${adj ? `<div class="sm" style="margin-top:4px"><b>Comiste:</b> ${ate.items ? esc(ate.items.map(x => `${fmt(x.g)} g ${shortFood(x.f)}`).join(' + ')) : `${Math.round(num(ate.factor) * 100)}% de la porción`} · <b>${fmt(ate.kcal)}</b> de ${fmt(m.kcal)} kcal · P <b>${fmt(ate.p)}</b> de ${fmt(m.p)} g</div>` : ''}<div class="btns" style="margin-top:4px"><button class="lnk sm" data-act="eat" data-i="${i}">${done ? 'Corregir cantidades' : '¿Comiste otra cantidad?'}</button><button class="lnk sm" data-act="swap-open" data-i="${i}">Cambiar comida</button>${sw ? `<button class="lnk sm" data-act="unswap" data-i="${i}">Volver al plan</button>` : ''}</div></div></div>`;
+    h += `<div class="meal"><button class="chk" data-act="meal" data-i="${i}" aria-pressed="${done}" aria-label="Marcar ${esc(m.n)}">${ICON.check}</button><div><div class="n">${esc(mealTime(d, i, pm))} · ${esc(sw ? `${pm.n}: ${sw.n}` : pm.n || 'Comida')}${sw ? ' <span class="tag">Cambiada</span>' : ''}${adj ? ' <span class="tag">Ajustada</span>' : ''}</div>${m.d ? `<div class="sm">${esc(m.d)}</div>` : ''}${macLine(m)}${adj ? `<div class="sm" style="margin-top:4px"><b>Comiste:</b> ${ate.items ? esc(ate.items.map(x => `${fmt(x.g)} g ${shortFood(x.f)}`).join(' + ')) : `${Math.round(num(ate.factor) * 100)}% de la porción`} · <b>${fmt(ate.kcal)}</b> de ${fmt(m.kcal)} kcal · P <b>${fmt(ate.p)}</b> de ${fmt(m.p)} g</div>` : ''}<div class="btns" style="margin-top:4px"><button class="lnk sm" data-act="eat" data-i="${i}">${done ? 'Corregir cantidades' : '¿Comiste otra cantidad?'}</button><button class="lnk sm" data-act="swap-open" data-i="${i}">Cambiar comida</button>${sw ? `<button class="lnk sm" data-act="unswap" data-i="${i}">Volver al plan</button>` : ''}</div></div></div>`;
   });
   (d.extra || []).forEach((m, i) => { h += `<div class="meal"><button class="chk" aria-pressed="true" data-act="extra-del" data-i="${i}" aria-label="Quitar ${esc(m.n)}">${ICON.check}</button><div><div class="n">${esc(m.n)} <span class="tag">Extra</span></div>${macLine(m)}</div></div>`; });
   if (!plan.meals.length && !(d.extra || []).length) h += `<p class="mute sm" style="margin:0">No hay comidas en tu plan. Agrégalas en Mi plan.</p>`;
@@ -710,6 +711,90 @@ function answer(intent) {
   sheet('Chloe dice…', h);
 }
 
+/* ---------- horario del día y sueño ---------- */
+const toMin = hm => { const [h, m] = String(hm || '').split(':').map(Number); return isFinite(h) ? h * 60 + (m || 0) : null; };
+const toHM = m => { const x = ((Math.round(m) % 1440) + 1440) % 1440; return `${pad(Math.floor(x / 60))}:${pad(x % 60)}`; };
+const r15 = m => Math.round(m / 15) * 15;
+const SLOTS_GYM = [['manana', 'Mañana'], ['mediodia', 'Mediodía'], ['tarde', 'Tarde'], ['noche', 'Noche'], ['no', 'No entreno']];
+function schedOf(k) {
+  const d = dayOf(k), sc = d.sched || {}, last = LS.get('sched:' + S.uid, {}) || {}, rt = routineFor(k);
+  const gymT = S.plan.gymTime || '19:00', gh = toMin(gymT) / 60;
+  const slot = sc.slot || (rt ? (gh < 11 ? 'manana' : gh < 15 ? 'mediodia' : gh < 19 ? 'tarde' : 'noche') : 'no');
+  return { wake: sc.wake || last.wake || '07:00', wakeTom: sc.wakeTom || last.wakeTom || sc.wake || last.wake || '07:00', slot, gym: sc.gym || (slot === 'no' ? '' : defaultGym(slot, sc.wake || last.wake || '07:00', gymT)), bed: sc.bed };
+}
+function defaultGym(slot, wake, gymT) {
+  const w = toMin(wake);
+  return slot === 'manana' ? toHM(r15(Math.max(w + 45, 6 * 60))) : slot === 'mediodia' ? '13:00' : slot === 'tarde' ? (toMin(gymT) >= 15 * 60 && toMin(gymT) < 19 * 60 ? gymT : '18:00') : slot === 'noche' ? (toMin(gymT) >= 19 * 60 ? gymT : '20:00') : '';
+}
+function planDay(sc) {
+  const meals = S.plan.meals, n = meals.length, W = toMin(sc.wake), WT = toMin(sc.wakeTom) + 1440;
+  const bed = WT - (7 * 60 + 45), bed9 = WT - (9 * 60 + 15), G = sc.slot !== 'no' && sc.gym ? toMin(sc.gym) : null, E = G != null ? G + 80 : null;
+  const notes = [];
+  let b = W + 30, c = bed - 150;
+  if (G != null && G < b + 60) { notes.push({ t: W + 10, n: 'Antes de entrenar', d: 'Algo chico: 1 plátano o un café (con ½ scoop si quieres).' }); b = E + 20; }
+  if (G != null && E > c) { c = Math.min(bed - 60, E + 15); notes.push({ t: c, n: 'Cena post-entreno', d: 'Que sea la cena, liviana y con proteína.' }); }
+  let t = n === 1 ? [b] : meals.map((_, k) => b + k * (c - b) / (n - 1));
+  if (G != null && G >= b + 60) {
+    const P = G - 75; let j = -1, best = 1e9;
+    t.forEach((x, k) => { if (k > 0 && k < n - 1 && Math.abs(x - P) < best) { best = Math.abs(x - P); j = k; } });
+    if (j > 0 && best < 150) t[j] = P;
+    const nx = t.findIndex(x => x > G);
+    if (nx > 0 && nx < n - 1 && t[nx] > E + 75) t[nx] = E + 45;
+  }
+  for (let k = 1; k < n; k++) if (t[k] < t[k - 1] + 90) t[k] = t[k - 1] + 90;
+  if (t[n - 1] > bed - 60) { const over = t[n - 1] - (bed - 60); for (let k = 1; k < n; k++) t[k] -= over * k / (n - 1); }
+  t = t.map(r15);
+  return { times: t.map(toHM), bed: r15(bed), bed9: r15(bed9), G, E, W, WT, notes, sleepH: (WT - r15(bed) - 15) / 60 };
+}
+function schedCard() {
+  const k = todayKey(), sc = schedOf(k), pd = planDay(sc), isToday = S.date === k;
+  if (!isToday) return '';
+  const ag = [{ t: pd.W, n: 'Despertar', d: '' }, ...pd.notes, ...S.plan.meals.map((m, i) => ({ t: toMin(pd.times[i]) + (toMin(pd.times[i]) < pd.W - 60 ? 1440 : 0), n: /pre-entreno/i.test(m.n) && (pd.G == null || toMin(pd.times[i]) > pd.G) ? 'Colación' : m.n, d: `${fmt(m.kcal)} kcal · P ${fmt(m.p)} g` })),
+    ...(pd.G != null ? [{ t: pd.G, n: 'Gimnasio', d: `${toHM(pd.G)} a ${toHM(pd.E)} (fuerza + cardio)`, gym: 1 }] : []), { t: pd.bed - 60, n: 'Deja las pantallas', d: 'Luz baja, ducha tibia' }, { t: pd.bed, n: 'Acostarse', d: `para dormir ${d1(pd.sleepH)} h`, bed: 1 }].sort((a, b) => a.t - b.t);
+  return `<div class="card"><details ${S.schOpen ? 'open' : ''} id="schd"><summary><h2 style="display:inline">Mi horario de hoy</h2> <span class="sm mute">· acostarse ${toHM(pd.bed)}</span></summary>
+  <div class="g2" style="margin-top:10px"><label class="f">Hoy me levanté<input type="time" id="sw" data-in="sch" data-k="wake" value="${esc(sc.wake)}"></label><label class="f">Mañana me levanto<input type="time" id="swt" data-in="sch" data-k="wakeTom" value="${esc(sc.wakeTom)}"></label></div>
+  <div class="cat">Hoy entreno</div><div class="chips">${SLOTS_GYM.map(([id, l]) => `<button data-act="sch-slot" data-v="${id}" aria-pressed="${sc.slot === id}">${l}</button>`).join('')}</div>
+  ${sc.slot !== 'no' ? `<label class="f" style="margin-top:8px;max-width:180px">Hora del gimnasio<input type="time" id="sg" data-in="sch" data-k="gym" value="${esc(sc.gym)}"></label>` : ''}
+  <div class="status" style="margin-top:12px"><b>Acuéstate a las ${toHM(pd.bed)}</b> para dormir ${d1(pd.sleepH)} h (5 ciclos de sueño). Si puedes, a las ${toHM(pd.bed9)} para 9 h (6 ciclos): mejor para recuperar músculo.</div>
+  <ul class="exl" style="margin-top:10px">${ag.map(a => `<li style="${a.gym ? 'color:var(--acc)' : a.bed ? 'color:var(--b)' : ''}"><b>${toHM(a.t)}</b> · ${esc(a.n)}${a.d ? ` <span class="sm mute">— ${esc(a.d)}</span>` : ''}</li>`).join('')}</ul>
+  <p class="sm mute" style="margin:8px 0 0">Las horas de las comidas de hoy se ajustan solas en la lista de Comidas.</p>
+  <div class="btns" style="margin-top:10px"><button class="btn" data-act="sleep-ics">Alarma para dormir esta noche</button><button class="btn ghost" data-act="sleep-help">Avisos con el teléfono bloqueado</button></div></details></div>`;
+}
+function saveSched(patch) {
+  const k = todayKey(), cur = schedOf(k), sc = { ...cur, ...patch };
+  if (patch.slot && !('gym' in patch)) sc.gym = patch.slot === 'no' ? '' : defaultGym(patch.slot, sc.wake, S.plan.gymTime || '19:00');
+  const pd = planDay(sc); sc.bed = pd.bed;
+  editDay(d => { d.sched = { wake: sc.wake, wakeTom: sc.wakeTom, slot: sc.slot, gym: sc.gym, bed: pd.bed, times: Object.fromEntries(pd.times.map((t, i) => [i, t])) }; }, k);
+  LS.set('sched:' + S.uid, { wake: sc.wake, wakeTom: sc.wakeTom });
+}
+const mealTime = (d, i, pm) => d.sched?.times?.[i] || pm.t || '';
+/* alerta de sueño con la app abierta */
+function bedInfo() {
+  const now = new Date(), nm = now.getHours() * 60 + now.getMinutes();
+  const td = dayOf(todayKey()).sched, yd = dayOf(addDays(todayKey(), -1)).sched;
+  if (yd?.bed > 1440 && nm < 12 * 60) return { bed: yd.bed - 1440, now: nm, key: addDays(todayKey(), -1) };
+  if (td?.bed != null) return { bed: td.bed, now: nm, key: todayKey() };
+  return null;
+}
+function checkBed() {
+  if (!S.uid) return;
+  const b = bedInfo(), el = $('#sleepb'); if (!b) { el?.remove(); return; }
+  const diff = b.bed - b.now, stage = diff <= 0 ? 'late' : diff <= 30 ? 'soon' : '';
+  if (b.now < 5 * 60 && b.bed > 20 * 60) { el?.remove(); return; }
+  const key = b.key + stage;
+  if (!stage || S.sleepDismiss === key || diff < -240) { el?.remove(); return; }
+  const txt = stage === 'soon' ? `En ${diff} min es tu hora de dormir (${toHM(b.bed)}).` : `Ya pasó tu hora de dormir (${toHM(b.bed)}). Acuéstate para recuperarte bien.`;
+  if (el) { el.querySelector('span').textContent = txt; return; }
+  document.body.insertAdjacentHTML('beforeend', `<div id="sleepb" role="alert" style="position:fixed;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:25;background:var(--b);color:#fff;border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 6px 24px rgba(0,0,0,.3)"><span>${esc(txt)}</span><button class="btn" data-act="sleep-ok" data-k="${esc(key)}" style="min-height:40px;background:#fff;color:#15171b;border:0">Ok</button></div>`);
+}
+function sleepIcs() {
+  const k = todayKey(), sc = schedOf(k), pd = planDay(sc), b = pd.bed, day = b >= 1440 ? addDays(k, 1) : k, hm = toHM(b).replace(':', '');
+  const now = new Date(), stamp = `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}00Z`, dt = day.replace(/-/g, '') + 'T' + hm + '00';
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ChloeMotion//ES', 'METHOD:PUBLISH', 'BEGIN:VEVENT', `UID:${rid()}@chloemotion`, `DTSTAMP:${stamp}`, `DTSTART:${dt}`, `DTEND:${dt}`, `SUMMARY:Hora de dormir (te levantas a las ${sc.wakeTom})`, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:En 30 minutos a dormir', 'TRIGGER:-PT30M', 'END:VALARM', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Hora de dormir', 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n') + '\r\n';
+  try { const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })), a = document.createElement('a'); a.href = url; a.download = `dormir-${day}.ics`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 4000); toast(`Abre el archivo y toca «Agregar»: te avisará a las ${toHM(b - 30)} y ${toHM(b)}`); }
+  catch { toast('No se pudo crear la alarma'); }
+}
+
 function vPlan() {
   const g = goals(), plan = S.plan, notes = D.PLANS[S.uid]?.notes || [];
   let h = `<div class="card"><div class="hd"><div style="display:flex;gap:10px;align-items:center"><span class="av" style="width:44px;height:44px;font-size:20px;background:${P().color}">${esc(P().name[0])}</span><div><h2>${esc(P().name)}</h2><div class="sm mute">Metas diarias</div></div></div><button class="btn" data-act="goals">Editar</button></div>
@@ -859,6 +944,10 @@ const A = {
   'mf-rdel': el => { S.mf.rows.splice(r0(el.dataset.k), 1); mfRender(); },
   'mf-del': el => { const f = myFoods().find(x => x.f.id === el.dataset.id)?.f; if (!f) return; saveMyFoods(myFoods().map(x => x.f).filter(x => x.id !== f.id)); render(); toast(`«${f.n}» borrado`); },
   ask: el => answer(el.dataset.v),
+  'sch-slot': el => { S.schOpen = true; saveSched({ slot: el.dataset.v }); render(); checkBed(); },
+  'sleep-ics': () => sleepIcs(),
+  'sleep-ok': el => { S.sleepDismiss = el.dataset.k; $('#sleepb')?.remove(); },
+  'sleep-help': () => sheet('Avisos con el teléfono bloqueado', `<p style="margin:0">Una página web no puede mandar notificaciones con la app cerrada. Para que el iPhone te avise igual:</p><ol class="sm" style="padding-left:20px;margin:0"><li><b>Cada noche:</b> toca «Alarma para dormir esta noche» y luego «Agregar»: el Calendario te avisa 30 minutos antes y a la hora de acostarte.</li><li><b>Para siempre (recomendado):</b> abre la app <b>Reloj → Alarmas → Sueño | Despertar → Configurar</b>. Pon tu hora de despertar y la de dormir que te da ChloeMotion; el iPhone te recordará acostarte y te despertará.</li><li>Con la app abierta, ChloeMotion te avisa 30 minutos antes y cuando ya pasó la hora.</li></ol>`),
   'ask-add': el => { const o = S.askOpts?.[r0(el.dataset.k)]; if (!o) return; const m = itemsMac(o.it); editDay(d => { (d.extra || (d.extra = [])).push({ n: o.n, kcal: r0(m.kcal), p: r0(m.p), c: r0(m.c), f: r0(m.f) }); }, todayKey()); el.disabled = true; el.textContent = 'Agregado'; toast(`Sumé ${fmt(m.kcal)} kcal y ${fmt(m.p)} g de proteína`); },
   'ask-home': () => { editDay(d => { d.work = { title: 'Entreno en casa', done: false, note: '', ex: S.askHome.map(([n, s, r]) => ({ n, s, r, sets: Array.from({ length: s }, () => ({ kg: '', r: '', ok: false })) })) }; }, todayKey()); S.date = todayKey(); S.tab = 'ent'; closeSheet(); window.scrollTo(0, 0); toast('Entreno en casa listo para registrar'); },
   'food-pick': el => foodCalc(r0(el.dataset.i), S.pickDate || todayKey()),
@@ -946,6 +1035,7 @@ document.addEventListener('input', e => {
   const el = e.target, k = el.dataset?.in; if (!k) return;
   if (k === 'fq') { S.fq = el.value; const l = $('#flist'); if (l) l.innerHTML = foodRows(); }
   else if (k === 'fg') foodUpd();
+  else if (k === 'sch') { /* se guarda al confirmar (change) */ }
   else if (k === 'exnote') { S.prof.exNotes = S.prof.exNotes || {}; const nk = norm(el.dataset.n); if (el.value.trim()) S.prof.exNotes[nk] = el.value; else delete S.prof.exNotes[nk]; saveProf(); }
   else if (k === 'mf') { S.mf[el.dataset.k] = el.value; if (el.dataset.k === 's') { const sm = $('#mfsum'); if (sm) sm.innerHTML = mfSum(); } }
   else if (k === 'mfr') { const r = S.mf.rows[r0(el.dataset.k)]; if (r) { r.g = num(el.value); const sm = $('#mfsum'); if (sm) sm.innerHTML = mfSum(); } }
@@ -958,6 +1048,7 @@ document.addEventListener('change', e => {
   const el = e.target, k = el.dataset?.in; if (!k) return;
   if (k === 'routine' && el.value !== '') { const rt = S.plan.week[el.value]; editDay(d => { d.work = workFromPlan(S.date, rt); }); render(); toast(`Rutina: ${rt.title}`); }
   else if (k === 'wh') { const g = num($('#wg')?.value), p = num($('#wp')?.value), kc = num($('#wk')?.value); if (g > 0 && p > 0 && kc > 0 && p <= g) { S.wh = { g, p, kcal: kc }; LS.set('whey', S.wh); applyWhey(); render(); toast('Scoop actualizado'); } else toast('Revisa los números del scoop'); }
+  else if (k === 'sch') { if (el.value) { S.schOpen = true; saveSched({ [el.dataset.k]: el.value }); render(); checkBed(); } }
   else if (['wfrom', 'wto', 'wevery', 'wglass', 'gym'].includes(k)) {
     S.plan.water = { from: '08:00', to: '22:00', every: 2, glass: 250, ...(S.plan.water || {}) };
     if (k === 'wfrom') S.plan.water.from = el.value; if (k === 'wto') S.plan.water.to = el.value; if (k === 'wevery') S.plan.water.every = num(el.value); if (k === 'wglass') S.plan.water.glass = num(el.value); if (k === 'gym') S.plan.gymTime = el.value;
@@ -965,7 +1056,7 @@ document.addEventListener('change', e => {
   }
 });
 /* aviso de versión nueva: compara con version.json sin caché */
-const APP_V = 11;
+const APP_V = 12;
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
@@ -976,6 +1067,9 @@ async function checkUpdate() {
   } catch {}
 }
 checkUpdate();
+setInterval(checkBed, 60000);
+document.addEventListener('toggle', e => { if (e.target.id === 'schd') S.schOpen = e.target.open; }, true);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkBed(); });
 /* al volver a la app otro día, mostrar hoy */
 let lastDay = todayKey();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
@@ -993,4 +1087,5 @@ const me0 = LS.get('me', null);
 if (me0 && D.PROFILES[me0]) login(me0);
 try { navigator.storage?.persist?.(); } catch {}
 render();
+checkBed();
 }
