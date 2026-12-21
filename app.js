@@ -296,17 +296,39 @@ function foodRows() {
   return h;
 }
 const foodMac = (f, g) => ({ g, kcal: f.kcal * g / 100, p: f.p * g / 100, c: f.c * g / 100, f: f.f * g / 100 });
-function foodCalc(i) {
+const unitTxt = (f, g) => { if (!f.un || !f.ug) return `${fmt(g)} ${f.cat === 'Bebidas' ? 'ml' : 'g'}`; const n = g / f.ug; return Math.abs(n * 2 - Math.round(n * 2)) < .01 ? `${half(n)} ${n > 1 ? f.un[1] : f.un[0]}` : `${fmt(g)} ${f.cat === 'Bebidas' ? 'ml' : 'g'}`; };
+function foodCalc(i, date = todayKey()) {
   const f = D.FOODS[i]; if (!f) return; S.fsel = f;
-  sheet(f.n, `<p class="sm mute" style="margin:0">Por 100 g: ${fmt(f.kcal)} kcal · P ${d1(f.p)} g · C ${d1(f.c)} g · G ${d1(f.f)} g${f.u ? `<br>${esc(f.u)}` : ''}</p>
-  <label class="f">¿Cuántos gramos?<input id="fg" name="g" data-in="fg" inputmode="decimal" value="${f.ug || 100}"></label>
-  ${f.ug ? `<div class="btns">${[1, 2, 3].map(n => `<button type="button" class="btn ghost" data-act="food-u" data-g="${f.ug * n}">${n} × ${f.ug} g</button>`).join('')}</div>` : ''}
-  <div class="rec"><div class="big" id="fcalc"></div></div>`, fd => {
-    const m = foodMac(f, num(fd.g)); if (!m.g) { toast('Escribe los gramos'); return false; }
-    editDay(d => { (d.extra || (d.extra = [])).push({ n: `${f.n} (${fmt(m.g)} g)`, kcal: r0(m.kcal), p: r0(m.p), c: r0(m.c), f: r0(m.f) }); }, todayKey());
+  const mult = f.un ? (f.ug <= 50 ? [1, 3, 5, 10] : [.5, 1, 1.5, 2]) : [1, 2, 3], ml = f.cat === 'Bebidas';
+  const dayTxt = date === todayKey() ? 'hoy' : date === addDays(todayKey(), 1) ? 'mañana' : longDate(date).toLowerCase();
+  sheet(f.n, `<p class="sm mute" style="margin:0">Por 100 ${ml ? 'ml' : 'g'}: ${fmt(f.kcal)} kcal · P ${d1(f.p)} g · C ${d1(f.c)} g · G ${d1(f.f)} g${f.u ? `<br>${esc(f.u)}` : ''}</p>
+  ${f.ug ? `<div class="btns">${mult.map(n => `<button type="button" class="btn ghost" data-act="food-u" data-g="${Math.round(f.ug * n)}">${f.un ? esc(`${half(n)} ${n > 1 ? f.un[1] : f.un[0]}`) : `${n} × ${f.ug} g`}</button>`).join('')}</div>` : ''}
+  <label class="f">¿Cuántos ${ml ? 'ml' : 'gramos'}?<input id="fg" name="g" data-in="fg" inputmode="decimal" value="${f.ug || 100}"></label>
+  <div class="rec"><div class="big" id="fcalc"></div></div>${f.cat && /china|sushi|rápida|chilena|snacks|bebidas/i.test(f.cat) ? '<p class="sm mute" style="margin:0">Valores aproximados: cambian según el local y la receta.</p>' : ''}`, fd => {
+    const m = foodMac(f, num(fd.g)); if (!m.g) { toast('Escribe la cantidad'); return false; }
+    editDay(d => { (d.extra || (d.extra = [])).push({ n: `${f.n} (${unitTxt(f, m.g)})`, kcal: r0(m.kcal), p: r0(m.p), c: r0(m.c), f: r0(m.f) }); }, date);
     toast(`Sumé ${fmt(m.kcal)} kcal a tu día`);
-  }, 'Sumar a mi día de hoy');
+  }, `Sumar a mi día de ${dayTxt}`);
   foodUpd();
+}
+const PICK_ORDER = ['Comida china', 'Sushi', 'Comida rápida', 'Comida chilena', 'Snacks y dulces', 'Bebidas'];
+function pickRows() {
+  const q = norm(S.pq || ''), list = D.FOODS.map((f, i) => ({ f, i })).filter(({ f }) => !q || norm(f.n + ' ' + f.cat).includes(q));
+  list.sort((a, b) => { const ia = PICK_ORDER.indexOf(a.f.cat), ib = PICK_ORDER.indexOf(b.f.cat); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
+  if (!list.length) return '<p class="mute sm" style="margin:0">No está en la lista. Usa «Escribir a mano».</p>';
+  let h = '', cat = '';
+  for (const { f, i } of list) {
+    if (f.cat !== cat) { cat = f.cat; h += `<div class="cat">${esc(cat)}</div>`; }
+    h += `<button type="button" class="rt" style="grid-template-columns:minmax(0,1fr) auto" data-act="food-pick" data-i="${i}"><span><b>${esc(f.n)}</b>${f.u ? `<br><span class="sm mute">${esc(f.u)}</span>` : ''}</span><span class="sm mute">${f.ug ? `${fmt(f.kcal * f.ug / 100)} kcal` : `${fmt(f.kcal)} kcal/100 g`}</span></button>`;
+  }
+  return h;
+}
+function pickSheet(date) {
+  S.pickDate = date; S.pq = '';
+  sheet('Agregar comida', `<input id="afq" data-in="afq" placeholder="Busca: chaufa, sushi, hamburguesa, pizza…" aria-label="Buscar comida" autocomplete="off">
+  <div class="chips">${PICK_ORDER.map(c => `<button type="button" data-act="pick-cat" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+  <div id="apl">${pickRows()}</div>
+  <button type="button" class="btn ghost full" data-act="food-manual">¿No está? Escribir a mano</button>`);
 }
 function foodUpd() {
   const el = $('#fcalc'), f = S.fsel; if (!el || !f) return;
@@ -681,7 +703,10 @@ const A = {
   'eat-add': () => { const n = $('#eaf')?.value.trim(), g = num($('#eag')?.value), f = D.FOODS.find(x => norm(x.n) === norm(n)); if (!f) { toast('Elige un alimento de la lista'); return; } if (!g) { toast('Escribe los gramos'); return; } S.eat.rows.push({ f: f.n, g, rec: null }); eatRender(); },
   'eat-fac': el => { S.eat.factor = num(el.dataset.v); eatRender(); },
   'extra-del': el => { editDay(d => { d.extra.splice(r0(el.dataset.i), 1); }); render(); toast('Quitado'); },
-  'add-food': () => foodSheet(),
+  'add-food': () => pickSheet(S.date),
+  'food-pick': el => foodCalc(r0(el.dataset.i), S.pickDate || todayKey()),
+  'food-manual': () => foodSheet(),
+  'pick-cat': el => { S.pq = el.dataset.v; const i = $('#afq'); if (i) i.value = S.pq; const l = $('#apl'); if (l) l.innerHTML = pickRows(); },
   weight: () => { const v = num($('#weight')?.value); if (!v) { toast('Escribe tu peso'); return; } editDay(d => { d.weight = v; }); toast('Peso guardado'); render(); },
   'set-ok': el => { editWork(w => { const x = w.ex[el.dataset.e], si = r0(el.dataset.s), s = x.sets[si]; s.ok = !s.ok; if (s.ok) { if (s.kg === '') s.kg = lastKg(lastFor(x.n, S.date), si) || ''; if (s.r === '' && !/min|s$/.test(String(x.r))) s.r = String(x.r || '').match(/\d+/)?.[0] || ''; } }); render(); },
   'set-add': el => { editWork(w => { w.ex[el.dataset.e].sets.push({ kg: '', r: '', ok: false }); }); render(); },
@@ -763,6 +788,7 @@ document.addEventListener('input', e => {
   const el = e.target, k = el.dataset?.in; if (!k) return;
   if (k === 'fq') { S.fq = el.value; const l = $('#flist'); if (l) l.innerHTML = foodRows(); }
   else if (k === 'fg') foodUpd();
+  else if (k === 'afq') { S.pq = el.value; const l = $('#apl'); if (l) l.innerHTML = pickRows(); }
   else if (k === 'eg') { const r = S.eat?.rows[r0(el.dataset.k)]; if (r) { r.g = num(el.value); const sm = $('#eatsum'); if (sm) sm.innerHTML = eatSum(); } }
   else if (k === 'kg' || k === 'r') editWork(w => { w.ex[el.dataset.e].sets[el.dataset.s][k] = el.value.trim(); });
   else if (k === 'note') editWork(w => { w.note = el.value; });
@@ -778,7 +804,7 @@ document.addEventListener('change', e => {
   }
 });
 /* aviso de versión nueva: compara con version.json sin caché */
-const APP_V = 9;
+const APP_V = 10;
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
