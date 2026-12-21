@@ -65,6 +65,7 @@ function login(uid) {
   S.prof = LS.get('prof:' + uid, null) || { goals: clone(D.PLANS[uid]?.goals || DEF_GOALS) };
   S.plan = LS.get('plan:' + uid, null);
   if (!S.plan) { S.plan = fromTemplate(uid); savePlan(); saveProf(); }
+  else if (S.plan.meals?.some(m => !m.it)) { const tm = D.PLANS[uid]?.meals || []; let ch = false; S.plan.meals.forEach(m => { if (m.it) return; const t = tm.find(x => x.n === m.n && x.d === m.d); if (t?.it) { m.it = clone(t.it); ch = true; } }); if (ch) savePlan(); }
   S.days = LS.get('days:' + uid, {});
   S.tab = 'hoy'; S.date = todayKey(); S.rp = P().name;
 }
@@ -121,7 +122,7 @@ let toastT;
 function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 2800); }
 function bar(label, val, goal, color) {
   const pct = goal ? Math.min(100, val / goal * 100) : 0;
-  return `<div class="bar"><div class="l"><span>${label}</span><span><b>${fmt(val)}</b> / ${fmt(goal)} g</span></div><div class="t"><i style="width:${pct}%;background:${color}"></i></div></div>`;
+  return `<div class="bar"><div class="l"><span>${label}</span><span><b style="${val > goal * 1.1 ? 'color:var(--acc2)' : ''}">${fmt(val)}</b> / ${fmt(goal)} g</span></div><div class="t"><i style="width:${pct}%;background:${color}"></i></div></div>`;
 }
 function ring(val, goal) {
   const r = 56, c = 2 * Math.PI * r, pct = goal ? Math.min(1, val / goal) : 0, over = val > goal * 1.05;
@@ -165,7 +166,7 @@ function vHoy() {
   const glass = num(plan.water?.glass) || 250, water = num(d.water), nG = Math.min(16, Math.ceil(g.water / glass)), filled = Math.floor(water / glass);
   const rt = routineFor(S.date), w = d.work;
   let h = `<div class="card">${weekStrip()}</div>`;
-  h += `<div class="card"><div class="hero">${ring(e.kcal, g.kcal)}<div class="bars">${bar('Proteína', e.p, g.p, 'var(--acc)')}${bar('Carbohidratos', e.c, g.c, '#f2a93b')}${bar('Grasas', e.f, g.f, 'var(--b)')}</div></div></div>`;
+  h += `<div class="card"><div class="hero">${ring(e.kcal, g.kcal)}<div class="bars">${bar('Proteína', e.p, g.p, 'var(--acc)')}${bar('Carbohidratos', e.c, g.c, '#f2a93b')}${bar('Grasas', e.f, g.f, 'var(--b)')}</div></div>${leftLine(e, g)}</div>`;
   h += `<div class="card water"><div class="hd"><div><div class="wbig">${fmt(water)} <span class="sm">/ ${fmt(g.water)} ml</span></div><div class="sm mute">Agua · vaso de ${glass} ml</div></div>${water >= g.water ? '<span class="tag">Meta lograda</span>' : ''}</div>
   <div class="glasses">${Array.from({ length: nG }, (_, i) => `<button data-act="glass" data-i="${i}" aria-label="Vaso ${i + 1}">${ICON.glass(i < filled)}</button>`).join('')}</div>
   <div class="btns"><button class="btn w" data-act="water" data-n="${glass}">+ ${glass} ml</button><button class="btn" data-act="water" data-n="500">+ 500 ml</button><button class="btn ghost" data-act="water" data-n="-${glass}" aria-label="Quitar un vaso">−</button></div></div>`;
@@ -175,8 +176,8 @@ function vHoy() {
   <button class="btn" data-act="tab" data-id="ent">${w?.done ? 'Ver lo que hice' : w ? 'Seguir entreno' : rt ? 'Empezar entreno' : 'Registrar entreno'}</button></div>`;
   h += `<div class="card"><div class="hd"><h2>Comidas</h2><button class="btn" data-act="add-food">+ Agregar</button></div>`;
   plan.meals.forEach((pm, i) => {
-    const sw = d.swap?.[i], m = sw || pm, done = !!d.meals?.[i];
-    h += `<div class="meal"><button class="chk" data-act="meal" data-i="${i}" aria-pressed="${done}" aria-label="Marcar ${esc(m.n)}">${ICON.check}</button><div><div class="n">${esc(pm.t || '')} · ${esc(sw ? `${pm.n}: ${sw.n}` : pm.n || 'Comida')}${sw ? ' <span class="tag">Cambiada</span>' : ''}</div>${m.d ? `<div class="sm">${esc(m.d)}</div>` : ''}${macLine(m)}<div class="btns" style="margin-top:4px"><button class="lnk sm" data-act="swap-open" data-i="${i}">Cambiar comida</button>${sw ? `<button class="lnk sm" data-act="unswap" data-i="${i}">Volver al plan</button>` : ''}</div></div></div>`;
+    const sw = d.swap?.[i], m = sw || pm, ate = d.meals?.[i], done = !!ate, adj = ate && Math.abs(num(ate.kcal) - num(m.kcal)) > 5;
+    h += `<div class="meal"><button class="chk" data-act="meal" data-i="${i}" aria-pressed="${done}" aria-label="Marcar ${esc(m.n)}">${ICON.check}</button><div><div class="n">${esc(pm.t || '')} · ${esc(sw ? `${pm.n}: ${sw.n}` : pm.n || 'Comida')}${sw ? ' <span class="tag">Cambiada</span>' : ''}${adj ? ' <span class="tag">Ajustada</span>' : ''}</div>${m.d ? `<div class="sm">${esc(m.d)}</div>` : ''}${macLine(m)}${adj ? `<div class="sm" style="margin-top:4px"><b>Comiste:</b> ${ate.items ? esc(ate.items.map(x => `${fmt(x.g)} g ${shortFood(x.f)}`).join(' + ')) : `${Math.round(num(ate.factor) * 100)}% de la porción`} · <b>${fmt(ate.kcal)}</b> de ${fmt(m.kcal)} kcal · P <b>${fmt(ate.p)}</b> de ${fmt(m.p)} g</div>` : ''}<div class="btns" style="margin-top:4px"><button class="lnk sm" data-act="eat" data-i="${i}">${done ? 'Corregir cantidades' : '¿Comiste otra cantidad?'}</button><button class="lnk sm" data-act="swap-open" data-i="${i}">Cambiar comida</button>${sw ? `<button class="lnk sm" data-act="unswap" data-i="${i}">Volver al plan</button>` : ''}</div></div></div>`;
   });
   (d.extra || []).forEach((m, i) => { h += `<div class="meal"><button class="chk" aria-pressed="true" data-act="extra-del" data-i="${i}" aria-label="Quitar ${esc(m.n)}">${ICON.check}</button><div><div class="n">${esc(m.n)} <span class="tag">Extra</span></div>${macLine(m)}</div></div>`; });
   if (!plan.meals.length && !(d.extra || []).length) h += `<p class="mute sm" style="margin:0">No hay comidas en tu plan. Agrégalas en Mi plan.</p>`;
@@ -480,11 +481,62 @@ function cookTotal(mine, hers) {
 }
 function useBuilt(asExtra) {
   const B = S.bld, st = plateStyles(B.sel), style = st[Math.min(B.style, st.length - 1)], r = buildPlate(S.uid, B.slot, B.sel);
-  const m = { n: style.n, d: r.items.map(it => qty(it.b, it.g)).join(' + '), kcal: r0(r.tot.kcal), p: r0(r.tot.p), c: r0(r.tot.c), f: r0(r.tot.f) };
+  const m = { n: style.n, d: r.items.map(it => qty(it.b, it.g)).join(' + '), it: r.items.map(it => ({ f: it.b.f, g: it.g })), kcal: r0(r.tot.kcal), p: r0(r.tot.p), c: r0(r.tot.c), f: r0(r.tot.f) };
   if (asExtra) { editDay(d => { (d.extra || (d.extra = [])).push({ n: m.n, kcal: m.kcal, p: m.p, c: m.c, f: m.f }); }, todayKey()); toast(`Sumé ${fmt(m.kcal)} kcal a tu día`); return; }
   const i = slotMeal(S.plan.meals, B.slot);
   editDay(d => { if (i >= 0) { d.swap = d.swap || {}; d.swap[i] = m; if (d.meals) delete d.meals[i]; } else (d.extra || (d.extra = [])).push(m); }, B.date);
   toast(B.date === todayKey() ? `Listo: tu ${B.slot.toLowerCase()} de hoy es ${m.n}` : `Listo: quedó en tu ${B.slot.toLowerCase()} de ${B.date === tomorrowKey() ? 'mañana' : longDate(B.date)}`);
+}
+
+/* ---------- lo que de verdad comieron ---------- */
+const shortFood = n => String(n).replace(/ \(.*\)$/, '').replace(/ (cruda|crudo|cocido|cocida|cocidos|escurrido|entero|o vegetal|semidescremada|con brócoli|congelados)\b/g, '').toLowerCase();
+function itemsMac(items) {
+  return items.reduce((a, x) => { const f = food(x.f); if (!f) return a; const m = foodMac(f, num(x.g)); return { kcal: a.kcal + m.kcal, p: a.p + m.p, c: a.c + m.c, f: a.f + m.f }; }, { kcal: 0, p: 0, c: 0, f: 0 });
+}
+function leftLine(e, g) {
+  const k = g.kcal - e.kcal, p = g.p - e.p;
+  if (!e.kcal) return '';
+  const kTxt = k > 30 ? `Te faltan <b>${fmt(k)}</b> kcal` : k < -30 ? `<span style="color:var(--acc2)">Te pasaste por <b>${fmt(-k)}</b> kcal</span>` : 'Calorías <b>justas</b>';
+  const pTxt = p > 5 ? ` y <b>${fmt(p)}</b> g de proteína` : ' · proteína <b>cumplida</b>';
+  return `<p class="sm" style="margin:12px 0 0;text-align:center">${kTxt}${pTxt}</p>`;
+}
+function eatSheet(i) {
+  const d = dayOf(S.date), m = d.swap?.[i] || S.plan.meals[i], prev = d.meals?.[i], plan = m.it || [];
+  const rows = prev?.items ? prev.items.map(x => ({ f: x.f, g: num(x.g), rec: plan.find(y => y.f === x.f)?.g ?? null })) : plan.map(x => ({ f: x.f, g: num(x.g), rec: num(x.g) }));
+  plan.forEach(x => { if (!rows.some(r => r.f === x.f)) rows.push({ f: x.f, g: 0, rec: num(x.g) }); });
+  S.eat = { i, m, rows, factor: prev ? (prev.factor ?? (num(m.kcal) ? num(prev.kcal) / num(m.kcal) : 1)) : 1 };
+  eatRender();
+}
+function eatTotals() {
+  const e = S.eat;
+  if (e.rows.length) return itemsMac(e.rows.filter(r => num(r.g) > 0));
+  const f = num(e.factor), m = e.m;
+  return { kcal: num(m.kcal) * f, p: num(m.p) * f, c: num(m.c) * f, f: num(m.f) * f };
+}
+function eatSum() {
+  const t = eatTotals(), m = S.eat.m, dk = t.kcal - num(m.kcal), dp = t.p - num(m.p);
+  return `<div class="big"><div><b>${fmt(t.kcal)}</b><span>kcal</span></div><div><b>${fmt(t.p)}g</b><span>proteína</span></div><div><b>${fmt(t.c)}g</b><span>carbos</span></div><div><b>${fmt(t.f)}g</b><span>grasas</span></div></div>
+  <p class="sm" style="margin:0;text-align:center">${Math.abs(dk) <= 15 ? 'Igual que el plan' : dk < 0 ? `<b>${fmt(-dk)}</b> kcal menos que el plan` : `<span style="color:var(--acc2)"><b>${fmt(dk)}</b> kcal más que el plan</span>`}${Math.abs(dp) > 3 ? ` · proteína ${dp < 0 ? `<b>${fmt(-dp)}</b> g menos` : `<b>${fmt(dp)}</b> g más`}` : ''}</p>`;
+}
+function eatRender() {
+  const e = S.eat, m = e.m;
+  let body = `<p class="sm mute" style="margin:0">Plan: ${esc(m.d || m.n)} · ${fmt(m.kcal)} kcal · P ${fmt(m.p)} g</p>`;
+  if (e.rows.length) {
+    body += `<div style="display:grid;gap:8px">${e.rows.map((r, k) => `<div class="rx" style="grid-template-columns:minmax(0,1fr) 92px 44px"><span><b>${esc(shortFood(r.f).replace(/^./, c => c.toUpperCase()))}</b><br><span class="sm mute">${r.rec != null ? `Plan: ${fmt(r.rec)} g` : 'Agregado'}</span></span><input id="eg-${k}" data-in="eg" data-k="${k}" inputmode="decimal" value="${r.g || ''}" placeholder="0" aria-label="Gramos de ${esc(r.f)}"><button type="button" class="del" data-act="eat-del" data-k="${k}" aria-label="Quitar">×</button></div>`).join('')}</div>
+    <div class="btns"><button type="button" class="btn ghost" data-act="eat-plan">Todo como el plan</button><button type="button" class="btn ghost" data-act="eat-none">No comí nada</button></div>
+    <div class="g2" style="grid-template-columns:minmax(0,1fr) 80px auto"><input id="eaf" list="eafl" placeholder="Agregar otro alimento" aria-label="Alimento"><input id="eag" inputmode="decimal" placeholder="g" aria-label="Gramos"><button type="button" class="btn" data-act="eat-add">+</button></div><datalist id="eafl">${D.FOODS.map(f => `<option value="${esc(f.n)}">`).join('')}</datalist>`;
+  } else {
+    body += `<p class="sm" style="margin:0">¿Cuánto de la porción comiste?</p><div class="chips">${[[0, 'Nada'], [.25, '¼'], [.5, '½'], [.75, '¾'], [1, 'Todo'], [1.25, '1¼'], [1.5, '1½'], [2, 'Doble']].map(([v, l]) => `<button type="button" data-act="eat-fac" data-v="${v}" aria-pressed="${Math.abs(num(e.factor) - v) < .01}">${l}</button>`).join('')}</div>`;
+  }
+  body += `<div class="rec" id="eatsum">${eatSum()}</div>`;
+  sheet(`¿Cuánto comiste? · ${m.n}`, body, () => {
+    const t = eatTotals(), i = e.i;
+    if (t.kcal < 1) { editDay(d => { if (d.meals) delete d.meals[i]; }); toast('Comida desmarcada'); return; }
+    const rec = { n: m.n, kcal: r0(t.kcal), p: r0(t.p), c: r0(t.c), f: r0(t.f) };
+    if (e.rows.length) rec.items = e.rows.filter(r => num(r.g) > 0).map(r => ({ f: r.f, g: num(r.g) })); else rec.factor = num(e.factor);
+    editDay(d => { d.meals = d.meals || {}; d.meals[i] = rec; });
+    toast(`Guardado: ${fmt(rec.kcal)} kcal y ${fmt(rec.p)} g de proteína`);
+  }, 'Guardar lo que comí');
 }
 
 function vPlan() {
@@ -553,6 +605,7 @@ function mealSheet(i) {
   const m = i >= 0 ? S.plan.meals[i] : { t: '', n: '', d: '' };
   sheet(i >= 0 ? 'Editar comida' : 'Nueva comida', `<div class="g2"><label class="f">Hora<input type="time" name="t" value="${esc(m.t)}"></label><label class="f">Nombre<input name="n" value="${esc(m.n)}" placeholder="Desayuno"></label></div><label class="f">Qué se come (con gramos)<textarea name="d" style="min-height:80px">${esc(m.d)}</textarea></label><div class="g4"><label class="f">kcal<input name="kcal" inputmode="numeric" value="${esc(m.kcal ?? '')}"></label><label class="f">Prot<input name="p" inputmode="numeric" value="${esc(m.p ?? '')}"></label><label class="f">Carb<input name="c" inputmode="numeric" value="${esc(m.c ?? '')}"></label><label class="f">Grasa<input name="f" inputmode="numeric" value="${esc(m.f ?? '')}"></label></div><p class="sm mute" style="margin:0">Para calcular macros usa la Tabla en Cocina.</p>${i >= 0 ? `<button type="button" class="btn ghost" data-act="meal-del" data-i="${i}">Borrar esta comida</button>` : ''}`, fd => {
     const nm = { t: fd.t, n: String(fd.n).trim() || 'Comida', d: String(fd.d).trim(), kcal: r0(fd.kcal), p: r0(fd.p), c: r0(fd.c), f: r0(fd.f) };
+    if (i >= 0 && m.it && nm.d === m.d && nm.kcal === r0(m.kcal) && nm.p === r0(m.p)) nm.it = m.it;
     if (i >= 0) S.plan.meals[i] = nm; else S.plan.meals.push(nm);
     S.plan.meals.sort((a, b) => String(a.t).localeCompare(String(b.t))); savePlan(); toast('Comida guardada');
   });
@@ -620,7 +673,13 @@ const A = {
   wk: el => { S.date = addDays(S.date, r0(el.dataset.n)); render(); },
   water: el => { editDay(d => { d.water = Math.max(0, num(d.water) + num(el.dataset.n)); }); render(); },
   glass: el => { const gl = num(S.plan.water?.glass) || 250, i = r0(el.dataset.i), cur = Math.floor(num(dayOf(S.date).water) / gl); editDay(d => { d.water = (i < cur ? i : i + 1) * gl; }); render(); },
-  meal: el => { const i = el.dataset.i, m = dayOf(S.date).swap?.[i] || S.plan.meals[i]; editDay(d => { d.meals = d.meals || {}; if (d.meals[i]) delete d.meals[i]; else d.meals[i] = { n: m.n, kcal: num(m.kcal), p: num(m.p), c: num(m.c), f: num(m.f) }; }); render(); },
+  meal: el => { const i = el.dataset.i, m = dayOf(S.date).swap?.[i] || S.plan.meals[i]; editDay(d => { d.meals = d.meals || {}; if (d.meals[i]) delete d.meals[i]; else d.meals[i] = { n: m.n, ...(m.it ? { items: clone(m.it) } : {}), kcal: num(m.kcal), p: num(m.p), c: num(m.c), f: num(m.f) }; }); render(); },
+  eat: el => eatSheet(r0(el.dataset.i)),
+  'eat-plan': () => { S.eat.rows.forEach(r => { if (r.rec != null) r.g = r.rec; }); S.eat.rows = S.eat.rows.filter(r => r.rec != null); eatRender(); },
+  'eat-none': () => { S.eat.rows.forEach(r => r.g = 0); S.eat.factor = 0; eatRender(); },
+  'eat-del': el => { S.eat.rows.splice(r0(el.dataset.k), 1); eatRender(); },
+  'eat-add': () => { const n = $('#eaf')?.value.trim(), g = num($('#eag')?.value), f = D.FOODS.find(x => norm(x.n) === norm(n)); if (!f) { toast('Elige un alimento de la lista'); return; } if (!g) { toast('Escribe los gramos'); return; } S.eat.rows.push({ f: f.n, g, rec: null }); eatRender(); },
+  'eat-fac': el => { S.eat.factor = num(el.dataset.v); eatRender(); },
   'extra-del': el => { editDay(d => { d.extra.splice(r0(el.dataset.i), 1); }); render(); toast('Quitado'); },
   'add-food': () => foodSheet(),
   weight: () => { const v = num($('#weight')?.value); if (!v) { toast('Escribe tu peso'); return; } editDay(d => { d.weight = v; }); toast('Peso guardado'); render(); },
@@ -704,6 +763,7 @@ document.addEventListener('input', e => {
   const el = e.target, k = el.dataset?.in; if (!k) return;
   if (k === 'fq') { S.fq = el.value; const l = $('#flist'); if (l) l.innerHTML = foodRows(); }
   else if (k === 'fg') foodUpd();
+  else if (k === 'eg') { const r = S.eat?.rows[r0(el.dataset.k)]; if (r) { r.g = num(el.value); const sm = $('#eatsum'); if (sm) sm.innerHTML = eatSum(); } }
   else if (k === 'kg' || k === 'r') editWork(w => { w.ex[el.dataset.e].sets[el.dataset.s][k] = el.value.trim(); });
   else if (k === 'note') editWork(w => { w.note = el.value; });
 });
@@ -718,7 +778,7 @@ document.addEventListener('change', e => {
   }
 });
 /* aviso de versión nueva: compara con version.json sin caché */
-const APP_V = 8;
+const APP_V = 9;
 async function checkUpdate() {
   try {
     const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });

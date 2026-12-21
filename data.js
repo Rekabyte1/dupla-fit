@@ -21,11 +21,11 @@ PLANS: {
       'Comida: el pollo rebozado, los nuggets y los snacks déjalos para 1 o 2 veces por semana. Prepara la posta y la carne molida al comenzar la semana para tener porciones listas.'
     ],
     meals: [
-      { t: '08:00', n: 'Desayuno', d: '3 huevos revueltos + 1 pan de hamburguesa (60 g) + 1 yogur Protein + 1 plátano (120 g)', kcal: 585, p: 41, c: 68, f: 18 },
-      { t: '11:00', n: 'Colación', d: '1 postre Goodnes Protein', kcal: 85, p: 10, c: 7, f: 2 },
-      { t: '13:30', n: 'Almuerzo', d: '200 g de posta negra cruda a la plancha (≈150 g cocida) + 200 g de arroz cocido (70 g crudo) + ensalada de tomate, lechuga y cebolla (200 g) + 1 cdta de aceite de oliva + 50 g de palta', kcal: 635, p: 52, c: 68, f: 17 },
-      { t: '17:30', n: 'Pre-entreno', d: 'Sándwich: 1 pan de hamburguesa + 1 lata de atún al agua escurrido (120 g) + tomate · 150 g de frutillas', kcal: 350, p: 37, c: 44, f: 4 },
-      { t: '21:00', n: 'Cena', d: '150 g de carne molida 7% cruda con 100 g de salsa Pomarola + 150 g de spaghetti cocido (55 g crudo) + 150 g de verduras salteadas + 1 cdta de aceite', kcal: 590, p: 43, c: 64, f: 18 }
+      { t: '08:00', n: 'Desayuno', d: '3 huevos revueltos + 1 pan de hamburguesa (60 g) + 1 yogur Protein + 1 plátano (120 g)', kcal: 585, p: 41, c: 68, f: 18 , it: [{ f: 'Huevo entero', g: 150 }, { f: 'Pan de hamburguesa', g: 60 }, { f: 'Yogur Protein (tipo Soprole)', g: 155 }, { f: 'Plátano', g: 120 }] },
+      { t: '11:00', n: 'Colación', d: '1 postre Goodnes Protein', kcal: 85, p: 10, c: 7, f: 2 , it: [{ f: 'Postre Goodnes Protein', g: 100 }] },
+      { t: '13:30', n: 'Almuerzo', d: '200 g de posta negra cruda a la plancha (≈150 g cocida) + 200 g de arroz cocido (70 g crudo) + ensalada de tomate, lechuga y cebolla (200 g) + 1 cdta de aceite de oliva + 50 g de palta', kcal: 635, p: 52, c: 68, f: 17 , it: [{ f: 'Posta negra cruda', g: 200 }, { f: 'Arroz blanco cocido', g: 200 }, { f: 'Tomate', g: 100 }, { f: 'Lechuga', g: 70 }, { f: 'Cebolla', g: 30 }, { f: 'Aceite de oliva o vegetal', g: 5 }, { f: 'Palta', g: 50 }] },
+      { t: '17:30', n: 'Pre-entreno', d: 'Sándwich: 1 pan de hamburguesa + 1 lata de atún al agua escurrido (120 g) + tomate · 150 g de frutillas', kcal: 350, p: 37, c: 44, f: 4 , it: [{ f: 'Pan de hamburguesa', g: 60 }, { f: 'Atún al agua escurrido', g: 120 }, { f: 'Tomate', g: 50 }, { f: 'Frutillas', g: 150 }] },
+      { t: '21:00', n: 'Cena', d: '150 g de carne molida 7% cruda con 100 g de salsa Pomarola + 150 g de spaghetti cocido (55 g crudo) + 150 g de verduras salteadas + 1 cdta de aceite', kcal: 590, p: 43, c: 64, f: 18 , it: [{ f: 'Carne molida 7% cruda', g: 150 }, { f: 'Salsa de tomate Pomarola', g: 100 }, { f: 'Spaghetti cocido', g: 150 }, { f: 'Mezcla de verduras con brócoli', g: 150 }, { f: 'Aceite de oliva o vegetal', g: 5 }] }
     ],
     week: {
       1: { title: 'Empuje A: pecho, hombros y tríceps', ex: [
@@ -93,11 +93,11 @@ PLANS: {
       'Para que los glúteos crezcan harto: entrena con progresión, come la proteína del plan y duerme 7 a 9 horas. Más adelante se puede subir un poco la comida para priorizar el músculo.'
     ],
     meals: [
-      { t: '08:00', n: 'Desayuno', d: '2 huevos revueltos con tomate (80 g) y cebollín + 60 g de palta + 1 yogur Protein + 100 g de frutillas', kcal: 385, p: 30, c: 25, f: 20 },
-      { t: '10:30', n: 'Colación', d: '1 postre Goodnes Protein + 10 g de maní', kcal: 145, p: 13, c: 9, f: 7 },
-      { t: '13:30', n: 'Almuerzo', d: '150 g de posta negra cruda a la plancha + 150 g de porotos granados cocidos + ensalada grande (250 g) con 1 cdta de aceite de oliva y limón + 40 g de palta · luego camina 10-15 min', kcal: 510, p: 48, c: 48, f: 15 },
-      { t: '17:00', n: 'Merienda', d: '1 yogur Protein + 80 g de berries o arándanos congelados + 10 g de maní + canela', kcal: 200, p: 18, c: 21, f: 6 },
-      { t: '20:30', n: 'Cena', d: '130 g de carne molida 7% cruda salteada con 200 g de verduras (pimentón, cebolla, brócoli) + 130 g de arroz cocido (45 g crudo) o 200 g de papa cocida + 1 cdta de aceite · luego camina 10-15 min', kcal: 465, p: 34, c: 48, f: 15 }
+      { t: '08:00', n: 'Desayuno', d: '2 huevos revueltos con tomate (80 g) y cebollín + 60 g de palta + 1 yogur Protein + 100 g de frutillas', kcal: 385, p: 30, c: 25, f: 20 , it: [{ f: 'Huevo entero', g: 100 }, { f: 'Tomate', g: 80 }, { f: 'Palta', g: 60 }, { f: 'Yogur Protein (tipo Soprole)', g: 155 }, { f: 'Frutillas', g: 100 }] },
+      { t: '10:30', n: 'Colación', d: '1 postre Goodnes Protein + 10 g de maní', kcal: 145, p: 13, c: 9, f: 7 , it: [{ f: 'Postre Goodnes Protein', g: 100 }, { f: 'Maní salado', g: 10 }] },
+      { t: '13:30', n: 'Almuerzo', d: '150 g de posta negra cruda a la plancha + 150 g de porotos granados cocidos + ensalada grande (250 g) con 1 cdta de aceite de oliva y limón + 40 g de palta · luego camina 10-15 min', kcal: 510, p: 48, c: 48, f: 15 , it: [{ f: 'Posta negra cruda', g: 150 }, { f: 'Porotos granados cocidos', g: 150 }, { f: 'Tomate', g: 120 }, { f: 'Lechuga', g: 100 }, { f: 'Cebolla', g: 30 }, { f: 'Aceite de oliva o vegetal', g: 5 }, { f: 'Palta', g: 40 }] },
+      { t: '17:00', n: 'Merienda', d: '1 yogur Protein + 80 g de berries o arándanos congelados + 10 g de maní + canela', kcal: 200, p: 18, c: 21, f: 6 , it: [{ f: 'Yogur Protein (tipo Soprole)', g: 155 }, { f: 'Mix de berries congelados', g: 80 }, { f: 'Maní salado', g: 10 }] },
+      { t: '20:30', n: 'Cena', d: '130 g de carne molida 7% cruda salteada con 200 g de verduras (pimentón, cebolla, brócoli) + 130 g de arroz cocido (45 g crudo) o 200 g de papa cocida + 1 cdta de aceite · luego camina 10-15 min', kcal: 465, p: 34, c: 48, f: 15 , it: [{ f: 'Carne molida 7% cruda', g: 130 }, { f: 'Pimentón', g: 80 }, { f: 'Cebolla', g: 50 }, { f: 'Mezcla de verduras con brócoli', g: 70 }, { f: 'Arroz blanco cocido', g: 130 }, { f: 'Aceite de oliva o vegetal', g: 5 }] }
     ],
     week: {
       1: { title: 'Glúteos y cuádriceps', ex: [
