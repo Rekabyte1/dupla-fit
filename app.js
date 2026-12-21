@@ -655,6 +655,7 @@ const A = {
   'bk-in': () => backupIn(),
   'bk-copy': async () => { const t = $('#bkt'); try { await navigator.clipboard.writeText(t.value); toast('Respaldo copiado'); } catch { t.focus(); t.select(); toast('Mantén presionado y elige Copiar'); } },
   'reset-plan': () => sheet('Volver al plan original', `<p style="margin:0">Se restauran la rutina, las comidas y las metas que venían cargadas para ${esc(P().name)}. Tus registros (pesos, series, agua) no se borran.</p>`, () => { S.plan = fromTemplate(S.uid); S.prof.goals = clone(D.PLANS[S.uid].goals); savePlan(); saveProf(); toast('Plan original restaurado'); }, 'Restaurar plan'),
+  upd: () => { location.replace(location.pathname + '?v=' + Date.now()); },
   close: () => closeSheet()
 };
 document.addEventListener('click', e => {
@@ -686,8 +687,21 @@ document.addEventListener('change', e => {
     savePlan();
   }
 });
+/* aviso de versión nueva: compara con version.json sin caché */
+const APP_V = 6;
+async function checkUpdate() {
+  try {
+    const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+    const v = (await r.json()).v;
+    if (num(v) > APP_V && !$('#upd')) {
+      document.body.insertAdjacentHTML('beforeend', '<div id="upd" role="status" style="position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:30;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 6px 24px rgba(0,0,0,.3)"><span>Hay una versión nueva de la app.</span><button class="btn pri" data-act="upd" style="min-height:40px">Actualizar</button></div>');
+    }
+  } catch {}
+}
+checkUpdate();
 /* al volver a la app otro día, mostrar hoy */
 let lastDay = todayKey();
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && todayKey() !== lastDay) { if (S.date === lastDay) S.date = todayKey(); lastDay = todayKey(); if ($('#sheet').hidden) render(); } });
 
 /* ---------- arranque ---------- */
