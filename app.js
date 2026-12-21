@@ -43,8 +43,9 @@ const TABS = [['hoy', 'Hoy'], ['ent', 'Entreno'], ['cal', 'Calendario'], ['coc',
 /* ---------- estado ---------- */
 const S = {
   uid: null, prof: null, plan: null, days: {}, pantry: [],
-  tab: 'hoy', date: todayKey(), seg: 'cook', calM: todayKey().slice(0, 7), calSel: todayKey(),
-  rt: 'Todas', rp: 'Todos', ct: 'Todas', fq: '', rem: 'ame', dirty: false
+  tab: 'hoy', date: todayKey(), seg: 'armar', calM: todayKey().slice(0, 7), calSel: todayKey(),
+  rt: 'Todas', rp: 'Todos', ct: 'Todas', fq: '', rem: 'ame', dirty: false,
+  bld: { date: todayKey(), slot: 'Almuerzo', sel: [], both: false, style: 0 }
 };
 const P = () => D.PROFILES[S.uid] || { name: '?', color: '#ff5a3c' };
 const goals = () => ({ ...DEF_GOALS, ...(S.prof?.goals || {}) });
@@ -173,13 +174,14 @@ function vHoy() {
   <p class="sm mute" style="margin:0 0 12px">${w?.ex?.length ? `${w.ex.length} ejercicios · ${nOk} serie${nOk === 1 ? '' : 's'} hecha${nOk === 1 ? '' : 's'}` : rt ? rt.ex.map(x => esc(x.n)).join(' · ') : 'Descansa o sal a caminar. Si igual entrenas, puedes registrarlo.'}</p>
   <button class="btn" data-act="tab" data-id="ent">${w?.done ? 'Ver lo que hice' : w ? 'Seguir entreno' : rt ? 'Empezar entreno' : 'Registrar entreno'}</button></div>`;
   h += `<div class="card"><div class="hd"><h2>Comidas</h2><button class="btn" data-act="add-food">+ Agregar</button></div>`;
-  plan.meals.forEach((m, i) => {
-    const done = !!d.meals?.[i];
-    h += `<div class="meal"><button class="chk" data-act="meal" data-i="${i}" aria-pressed="${done}" aria-label="Marcar ${esc(m.n)}">${ICON.check}</button><div><div class="n">${esc(m.t || '')} · ${esc(m.n || 'Comida')}</div>${m.d ? `<div class="sm">${esc(m.d)}</div>` : ''}${macLine(m)}</div></div>`;
+  plan.meals.forEach((pm, i) => {
+    const sw = d.swap?.[i], m = sw || pm, done = !!d.meals?.[i];
+    h += `<div class="meal"><button class="chk" data-act="meal" data-i="${i}" aria-pressed="${done}" aria-label="Marcar ${esc(m.n)}">${ICON.check}</button><div><div class="n">${esc(pm.t || '')} · ${esc(sw ? `${pm.n}: ${sw.n}` : pm.n || 'Comida')}${sw ? ' <span class="tag">Cambiada</span>' : ''}</div>${m.d ? `<div class="sm">${esc(m.d)}</div>` : ''}${macLine(m)}<div class="btns" style="margin-top:4px"><button class="lnk sm" data-act="swap-open" data-i="${i}">Cambiar comida</button>${sw ? `<button class="lnk sm" data-act="unswap" data-i="${i}">Volver al plan</button>` : ''}</div></div></div>`;
   });
   (d.extra || []).forEach((m, i) => { h += `<div class="meal"><button class="chk" aria-pressed="true" data-act="extra-del" data-i="${i}" aria-label="Quitar ${esc(m.n)}">${ICON.check}</button><div><div class="n">${esc(m.n)} <span class="tag">Extra</span></div>${macLine(m)}</div></div>`; });
   if (!plan.meals.length && !(d.extra || []).length) h += `<p class="mute sm" style="margin:0">No hay comidas en tu plan. Agrégalas en Mi plan.</p>`;
   h += `</div>`;
+  if (S.date === todayKey()) h += `<div class="card" style="background:var(--soft);border-color:transparent"><h2>¿Qué descongelas para mañana?</h2><p class="sm" style="margin:6px 0 12px">Marca lo que vas a sacar del congelador o lo que tienes, y te armo el almuerzo o la cena de mañana con tus gramos.</p><button class="btn pri" data-act="thaw">Armar comida de mañana</button></div>`;
   const lw = lastWeight(S.date);
   h += `<div class="card"><div class="hd"><h2>Peso</h2><span class="sm mute">${lw ? `Anterior: ${esc(lw.w)} kg (${shortDate(lw.k)})` : ''}</span></div>
   <div class="g2"><input id="weight" inputmode="decimal" placeholder="kg de hoy" value="${esc(d.weight ?? '')}" aria-label="Peso en kilos"><button class="btn" data-act="weight">Guardar peso</button></div></div>`;
@@ -240,8 +242,9 @@ function vCal() {
 }
 
 function vCoc() {
-  let h = `<div class="seg" role="group" aria-label="Cocina">${[['cook', 'Cocinar'], ['rec', 'Recetas'], ['inv', 'Despensa'], ['tabla', 'Tabla']].map(([id, l]) => `<button data-act="seg" data-id="${id}" aria-pressed="${S.seg === id}">${l}</button>`).join('')}</div>`;
-  if (S.seg === 'inv') {
+  let h = `<div class="seg" role="group" aria-label="Cocina">${[['armar', 'Armar'], ['rec', 'Recetas'], ['inv', 'Despensa'], ['tabla', 'Tabla']].map(([id, l]) => `<button data-act="seg" data-id="${id}" aria-pressed="${S.seg === id}">${l}</button>`).join('')}</div>`;
+  if (S.seg === 'armar') h += vArmar();
+  else if (S.seg === 'inv') {
     h += `<div class="card"><form id="panf" class="g2" style="grid-template-columns:minmax(0,1fr) auto"><input name="t" id="pant" placeholder="Ej: 1 kg pechuga de pollo" aria-label="Alimento y cantidad"><button class="btn pri">Agregar</button></form>
     <div class="btns" style="margin-top:10px"><button class="btn" data-act="paste">Pegar una lista</button></div></div>`;
     h += `<div class="card"><details><summary>Conviene comprar (${D.COMPRAS.length})</summary><ul class="exl" style="margin-top:8px">${D.COMPRAS.map(x => `<li><b>${esc(x.n)}</b> · <span class="mute">${esc(x.why)}</span></li>`).join('')}</ul></details></div>`;
@@ -265,7 +268,7 @@ function vCoc() {
   } else if (S.seg === 'rec') {
     const tipos = ['Todas', ...new Set(D.RECIPES.map(r => r.tipo))], paras = ['Todos', 'Emilio', 'Estefanía'];
     h += `<div class="card"><div class="chips" role="group" aria-label="Tipo">${tipos.map(t => `<button data-act="rt" data-v="${esc(t)}" aria-pressed="${S.rt === t}">${esc(t)}</button>`).join('')}</div><div class="chips" role="group" aria-label="Para quién" style="margin-top:8px">${paras.map(t => `<button data-act="rp" data-v="${esc(t)}" aria-pressed="${S.rp === t}">${t === 'Todos' ? 'Para todos' : esc(t)}</button>`).join('')}</div></div>`;
-    D.RECIPES.filter(r => (S.rt === 'Todas' || r.tipo === S.rt) && (S.rp === 'Todos' || r.para === S.rp || r.para === 'Los dos')).forEach(r => h += recCard(r));
+    D.RECIPES.filter(r => (S.rt === 'Todas' || r.tipo === S.rt) && (S.rp === 'Todos' || r.para === S.rp || r.para === 'Los dos')).map(r => { const keys = r.ing.filter(i => i.k), have = keys.filter(i => pantryHas(i.k)); return { r, m: { have: have.length, total: keys.length, miss: keys.filter(i => !pantryHas(i.k)).map(i => i.n) } }; }).sort((a, b) => b.m.have / (b.m.total || 1) - a.m.have / (a.m.total || 1)).forEach(x => h += recCard(x.r, x.m));
   } else {
     h += `<div class="card"><h2>Macros por gramo</h2><p class="sm mute" style="margin:4px 0 10px">Valores por 100 g (o 100 ml). Toca un alimento para calcular tu porción y sumarla a tu día.</p><input id="fq" data-in="fq" value="${esc(S.fq)}" placeholder="Buscar: huevo, arroz, posta…" aria-label="Buscar alimento"></div>`;
     h += `<div class="card" id="flist">${foodRows()}</div>`;
@@ -308,6 +311,152 @@ function foodUpd() {
   const el = $('#fcalc'), f = S.fsel; if (!el || !f) return;
   const m = foodMac(f, num($('#fg')?.value));
   el.innerHTML = `<div><b>${fmt(m.kcal)}</b><span>kcal</span></div><div><b>${d1(m.p)}g</b><span>proteína</span></div><div><b>${d1(m.c)}g</b><span>carbos</span></div><div><b>${d1(m.f)}g</b><span>grasas</span></div>`;
+}
+
+/* ---------- armar comida (sin internet ni IA: porciones calculadas con la tabla) ---------- */
+const BI = [
+  { id: 'posta', g: 'prot', n: 'Posta negra', f: 'Posta negra cruda', k: 'posta negra', how: 'cruda' },
+  { id: 'rosada', g: 'prot', n: 'Posta rosada', f: 'Posta rosada cruda', k: 'posta rosada', how: 'cruda' },
+  { id: 'molida', g: 'prot', n: 'Carne molida 7%', f: 'Carne molida 7% cruda', k: 'molida', how: 'cruda' },
+  { id: 'pechuga', g: 'prot', n: 'Pechuga de pollo', f: 'Pechuga de pollo cruda', k: 'pollo', how: 'cruda' },
+  { id: 'trutro', g: 'prot', n: 'Trutro de pollo', f: 'Pollo trutro deshuesado crudo', k: 'pollo', how: 'crudo, sin piel' },
+  { id: 'atun', g: 'prot', n: 'Atún al agua', f: 'Atún al agua escurrido', k: 'atún', unit: 60, max: 240 },
+  { id: 'huevo', g: 'prot', n: 'Huevos', f: 'Huevo entero', k: 'huevo', unit: 50, max: 200 },
+  { id: 'whey', g: 'prot', n: 'Proteína en polvo', f: 'Proteína en polvo (whey)', k: 'proteína en polvo', unit: 15, max: 45 },
+  { id: 'yogur', g: 'prot', n: 'Yogur Protein', f: 'Yogur Protein (tipo Soprole)', k: 'yogur protein', unit: 155, max: 310 },
+  { id: 'goodnes', g: 'prot', n: 'Postre Goodnes Protein', f: 'Postre Goodnes Protein', k: 'goodnes', unit: 100, max: 200 },
+  { id: 'jamon', g: 'prot', n: 'Jamón de pavo', f: 'Jamón de pavo', k: 'jamón', unit: 20, max: 100 },
+  { id: 'arroz', g: 'carb', n: 'Arroz', f: 'Arroz blanco cocido', k: 'arroz', how: 'cocido', raw: 2.8, max: 300 },
+  { id: 'pasta', g: 'carb', n: 'Spaghetti', f: 'Spaghetti cocido', k: 'spaghetti', how: 'cocido', raw: 2.7, max: 280 },
+  { id: 'papa', g: 'carb', n: 'Papas', f: 'Papa cocida', k: 'papa', how: 'cocida', max: 400 },
+  { id: 'porotos', g: 'carb', n: 'Porotos granados', f: 'Porotos granados cocidos', k: 'porotos', how: 'cocidos', max: 250 },
+  { id: 'choclo', g: 'carb', n: 'Choclo', f: 'Choclo en grano cocido', k: 'choclo', how: 'cocido', max: 200 },
+  { id: 'pan', g: 'carb', n: 'Pan', f: 'Pan de hamburguesa', k: 'pan', unit: 30, max: 120 },
+  { id: 'avena', g: 'carb', n: 'Avena', f: 'Avena', k: 'avena', max: 80 },
+  { id: 'verduras', g: 'veg', n: 'Mezcla de verduras', f: 'Mezcla de verduras con brócoli', k: 'verduras' },
+  { id: 'ensalada', g: 'veg', n: 'Ensalada de tomate y lechuga', f: 'Tomate', k: 'tomate' },
+  { id: 'pimenton', g: 'veg', n: 'Pimentón y cebolla', f: 'Pimentón', k: 'pimentón' },
+  { id: 'palmito', g: 'veg', n: 'Palmitos', f: 'Palmitos', k: 'palmito' },
+  { id: 'platano', g: 'fruta', n: 'Plátano', f: 'Plátano', k: 'plátano', fix: [120, 60] },
+  { id: 'frutilla', g: 'fruta', n: 'Frutillas', f: 'Frutillas', k: 'frutilla', fix: [150, 100] },
+  { id: 'cereza', g: 'fruta', n: 'Cerezas', f: 'Cerezas', k: 'cereza', fix: [100, 70] },
+  { id: 'arandano', g: 'fruta', n: 'Arándanos o berries', f: 'Arándanos', k: 'arándano', fix: [100, 80] },
+  { id: 'palta', g: 'extra', n: 'Palta', f: 'Palta', k: 'palta', fix: [50, 40] },
+  { id: 'aceite', g: 'extra', n: 'Aceite de oliva', f: 'Aceite de oliva o vegetal', k: 'aceite', fix: [5, 5] },
+  { id: 'mani', g: 'extra', n: 'Maní', f: 'Maní salado', k: 'maní', fix: [15, 10] },
+  { id: 'queso', g: 'extra', n: 'Queso gauda', f: 'Queso gauda', k: 'gauda', fix: [15, 15] },
+  { id: 'leche', g: 'extra', n: 'Leche', f: 'Leche semidescremada', k: 'leche', fix: [250, 200] }
+];
+const BG = [['prot', 'Proteína'], ['carb', 'Carbohidrato'], ['veg', 'Verduras'], ['fruta', 'Fruta'], ['extra', 'Grasas y extras']];
+const SLOTS = ['Desayuno', 'Almuerzo', 'Colación', 'Cena'];
+const SLOT_FR = { Desayuno: .25, Almuerzo: .33, 'Colación': .12, Cena: .28 };
+const food = n => D.FOODS.find(f => f.n === n);
+const tomorrowKey = () => addDays(todayKey(), 1);
+const half = n => { const w = Math.floor(n), h = n - w >= .5; return (w ? String(w) : '') + (h ? '½' : '') || '0'; };
+function slotMeal(meals, slot) {
+  const rx = { Desayuno: /desayuno/i, Almuerzo: /almuerzo/i, Cena: /cena/i, 'Colación': /colaci|pre-entreno|merienda|snack|post/i }[slot];
+  let best = -1;
+  (meals || []).forEach((m, i) => { if (rx.test(m.n) && (best < 0 || num(m.kcal) > num(meals[best].kcal))) best = i; });
+  return best;
+}
+function slotTarget(uid, slot) {
+  const meals = uid === S.uid ? S.plan.meals : D.PLANS[uid].meals, g = uid === S.uid ? goals() : D.PLANS[uid].goals, i = slotMeal(meals, slot);
+  return i >= 0 ? { kcal: num(meals[i].kcal), p: num(meals[i].p) } : { kcal: g.kcal * SLOT_FR[slot], p: g.p * SLOT_FR[slot] };
+}
+function buildPlate(uid, slot, ids) {
+  const T = slotTarget(uid, slot), big = slot === 'Almuerzo' || slot === 'Cena', e = uid === 'emilio' ? 0 : 1;
+  const sel = ids.map(id => BI.find(b => b.id === id)).filter(Boolean);
+  const mac = (b, g) => foodMac(food(b.f), g), add = (a, m) => ({ kcal: a.kcal + m.kcal, p: a.p + m.p, c: a.c + m.c, f: a.f + m.f }), Z = { kcal: 0, p: 0, c: 0, f: 0 };
+  const items = [], veg = sel.filter(b => b.g === 'veg'), prot = sel.filter(b => b.g === 'prot'), carb = sel.filter(b => b.g === 'carb');
+  const vegTotal = big ? (e ? 250 : 200) : 80;
+  veg.forEach(b => items.push({ b, g: Math.round(vegTotal / veg.length / 10) * 10 }));
+  sel.filter(b => b.fix).forEach(b => items.push({ b, g: b.fix[e] }));
+  let fixed = items.reduce((a, it) => add(a, mac(it.b, it.g)), Z), protIt = [], carbIt = [], carbM = Z, protM = Z;
+  const roundG = (b, g, lo) => b.unit ? Math.max(b.unit, Math.min(b.max, Math.round(g / b.unit) * b.unit)) : Math.max(lo, Math.min(b.max || 300, Math.round(g / 10) * 10));
+  for (let pass = 0; pass < 2; pass++) {
+    const pNeed = Math.max(0, T.p - fixed.p - carbM.p);
+    protIt = prot.map(b => ({ b, g: roundG(b, (pNeed / prot.length) / (food(b.f).p / 100), 60) }));
+    protM = protIt.reduce((a, it) => add(a, mac(it.b, it.g)), Z);
+    const kNeed = Math.max(0, T.kcal - fixed.kcal - protM.kcal);
+    carbIt = carb.map(b => ({ b, g: kNeed < 40 ? 0 : roundG(b, (kNeed / carb.length) / (food(b.f).kcal / 100), 30) })).filter(it => it.g > 0);
+    carbM = carbIt.reduce((a, it) => add(a, mac(it.b, it.g)), Z);
+  }
+  const all = [...protIt, ...carbIt, ...items];
+  return { T, items: all, tot: all.reduce((a, it) => add(a, mac(it.b, it.g)), Z) };
+}
+function qty(b, g) {
+  if (b.id === 'huevo') return `${g / 50} huevo${g > 50 ? 's' : ''}`;
+  if (b.id === 'whey') return `${half(g / 30)} scoop (${g} g) de proteína en polvo`;
+  if (b.id === 'yogur' || b.id === 'goodnes') return `${g / b.unit} ${g > b.unit ? 'potes' : 'pote'} de ${b.n}`;
+  if (b.id === 'atun') return `${half(g / 120)} lata${g > 120 ? 's' : ''} de atún (${g} g escurrido)`;
+  if (b.id === 'pan') return `${half(g / 60)} pan${g > 60 ? 'es' : ''} (${g} g)`;
+  if (b.id === 'jamon') return `${g / 20} láminas de jamón de pavo (${g} g)`;
+  if (b.id === 'leche') return `${g} ml de leche`;
+  if (b.id === 'platano') return g >= 120 ? '1 plátano' : '½ plátano';
+  if (b.id === 'aceite') return '1 cdta de aceite de oliva (5 g)';
+  return `${g} g de ${b.n.toLowerCase()}${b.how ? ` ${b.how}` : ''}${b.raw ? ` (≈ ${Math.round(g / b.raw / 5) * 5} g crudo)` : ''}`;
+}
+const CARB_PREP = { arroz: 'Cuece el arroz: 1 taza por 2 de agua, 15 minutos tapado.', pasta: 'Cuece la pasta en agua con sal 9-10 minutos.', papa: 'Cuece las papas 20 minutos o ásalas en cubos.', porotos: 'Calienta los porotos granados.', choclo: 'Calienta el choclo.', pan: 'Tuesta el pan.', avena: 'Cocina la avena con agua o leche 3 minutos.' };
+function plateStyles(ids) {
+  const has = id => ids.includes(id), names = g => ids.map(id => BI.find(b => b.id === id)).filter(b => b && b.g === g).map(b => b.n.toLowerCase());
+  const P = names('prot').join(' y ') || 'la proteína', C = names('carb').join(' y '), V = names('veg').join(' y ') || 'verduras', F = names('fruta').join(' y ');
+  const cPrep = ids.map(id => CARB_PREP[id]).filter(Boolean);
+  const meat = ['posta', 'rosada', 'molida', 'pechuga', 'trutro'].some(has), out = [];
+  const withC = C ? ` con ${C}` : '';
+  if (has('molida') && (has('pasta') || has('arroz'))) out.push({ n: `${C.replace(/^./, c => c.toUpperCase())} con salsa de carne`, s: ['Sofríe cebolla y ajo, agrega la carne molida y dórala.', 'Suma salsa de tomate y orégano; cocina 10 minutos.', ...cPrep, `Sirve con ${V} al lado.`] });
+  if (meat) {
+    out.push({ n: `${P.replace(/^./, c => c.toUpperCase())} a la plancha${withC}`, s: ['Condimenta con sal, pimienta y orégano y cocina en sartén bien caliente: posta 2-3 minutos por lado; pollo 5-6 minutos por lado, hasta que no quede rosado; molida dorada y suelta.', ...cPrep, `Saltea ${V} 4-5 minutos o haz ensalada con limón.`] });
+    out.push({ n: `Salteado al wok de ${P}${withC}`, s: [`Corta ${P} en tiras y saltea en sartén muy caliente con 1 cdta de aceite; retira.`, `Saltea ${V} 4-5 minutos.`, 'Vuelve la carne, agrega 1 cda de salsa de soya (y salsa de ostras si quieres).', ...cPrep, 'Sirve todo junto.'] });
+    out.push({ n: `${P.replace(/^./, c => c.toUpperCase())} al horno${withC}`, s: ['Horno a 200 °C. Pon la proteína en una fuente con sal, ajo, pimienta y unas gotas de aceite.', 'Hornea: pollo 25-30 minutos, posta 12-15 minutos; si hay papas en cubos, 30-35 minutos.', ...cPrep.filter(x => !/papas/.test(x)), `Acompaña con ${V}.`] });
+    out.push({ n: `Bowl de ${P}${withC}`, s: [`Cocina ${P} a la plancha y córtala en cubos.`, ...cPrep, `Arma el bowl: ${C || 'la base'} abajo, la proteína encima, ${V}${has('palta') ? ' y palta' : ''}, con limón.`] });
+  }
+  if (has('huevo')) {
+    out.push({ n: `Huevos revueltos${withC}`, s: ['Bate los huevos con sal; cocina a fuego medio revolviendo hasta que cuajen.', ...cPrep, ...(names('veg').length ? [`Agrega ${V} picado al revuelto.`] : [])] });
+    out.push({ n: 'Tortilla de huevos', s: [`Bate los huevos con sal${names('veg').length ? ` y ${V} picado` : ''}.`, 'Cocina tapado a fuego bajo 4-5 minutos y da vuelta.', ...cPrep] });
+  }
+  if (has('atun')) { out.push({ n: `Ensalada de atún${withC}`, s: ['Escurre el atún.', ...cPrep, `Mezcla con ${V}${C ? ` y ${C}` : ''}; aliña con limón, sal y aceite.`] }); if (has('pan')) out.push({ n: 'Sándwich de atún', s: ['Mezcla el atún con limón o mostaza.', 'Arma el pan con tomate y lechuga.'] }); }
+  if (has('whey') || has('yogur') || has('goodnes')) {
+    if (has('whey')) out.push({ n: `Batido proteico${F ? ` de ${F}` : ''}`, s: [`Licúa la proteína en polvo con ${F || 'la fruta'} y ${has('leche') ? 'la leche' : 'agua fría'} 30 segundos.`] });
+    if (has('yogur') || has('goodnes')) out.push({ n: `Bowl de yogur${F ? ` con ${F}` : ''}`, s: [`Pon el yogur${has('whey') ? ' mezclado con la proteína en polvo' : ''} en un bowl.`, `Agrega ${F || 'la fruta'}${has('mani') ? ' y el maní' : ''} encima.`] });
+    if (has('avena')) out.push({ n: 'Avena proteica', s: ['Cocina la avena con agua o leche 3 minutos.', 'Apaga, mezcla la proteína o el yogur.', `Pon ${F || 'fruta'} encima.`] });
+  }
+  if (!out.length) out.push({ n: 'Plato armado', s: [`Prepara ${P} a la plancha u horno.`, ...cPrep, `Acompaña con ${V}.`] });
+  return out.slice(0, 5);
+}
+function vArmar() {
+  const B = S.bld, pid = Object.keys(D.PROFILES).find(id => id !== S.uid), when = B.date === todayKey() ? 'hoy' : B.date === tomorrowKey() ? 'mañana' : longDate(B.date).toLowerCase();
+  let h = `<div class="card"><h2>Armar comida</h2><p class="sm mute" style="margin:4px 0 12px">Marca lo que tienes o lo que vas a descongelar y te armo el plato con los gramos justos para tu meta.</p>
+  <div class="chips" role="group" aria-label="Para cuándo"><button data-act="b-date" data-v="${todayKey()}" aria-pressed="${B.date === todayKey()}">Hoy</button><button data-act="b-date" data-v="${tomorrowKey()}" aria-pressed="${B.date === tomorrowKey()}">Mañana</button>${B.date !== todayKey() && B.date !== tomorrowKey() ? `<button aria-pressed="true">${esc(longDate(B.date))}</button>` : ''}</div>
+  <div class="chips" role="group" aria-label="Qué comida" style="margin-top:8px">${SLOTS.map(s => `<button data-act="b-slot" data-v="${s}" aria-pressed="${B.slot === s}">${s}</button>`).join('')}</div>
+  <div class="chips" style="margin-top:8px"><button data-act="b-both" aria-pressed="${B.both}">Porciones para los dos</button></div></div>`;
+  h += `<div class="card"><div class="hd"><h2>¿Qué tienes?</h2>${B.sel.length ? '<button class="btn ghost" data-act="b-clear">Limpiar</button>' : ''}</div>${BG.map(([g, l]) => `<div class="cat">${l}</div><div class="chips">${BI.filter(b => b.g === g).map(b => `<button data-act="b-tog" data-id="${b.id}" aria-pressed="${B.sel.includes(b.id)}">${esc(b.n)}${pantryHas(b.k) ? '' : ' ·'}</button>`).join('')}</div>`).join('')}<p class="sm mute" style="margin:10px 0 0">El punto (·) marca lo que no está en tu despensa.</p></div>`;
+  if (!B.sel.length) return h + `<div class="card empty"><h3>Elige al menos una proteína</h3><p class="sm mute">Por ejemplo: pollo + arroz + mezcla de verduras.</p></div>`;
+  const st = plateStyles(B.sel), style = st[Math.min(B.style, st.length - 1)], mine = buildPlate(S.uid, B.slot, B.sel), hers = B.both && pid ? buildPlate(pid, B.slot, B.sel) : null;
+  const plateHtml = (who, r) => `<div><b>${esc(who)}</b><ul class="exl" style="margin-top:4px">${r.items.map(it => `<li>${esc(qty(it.b, it.g))}</li>`).join('')}</ul><div class="mac" style="margin-top:6px"><span><b>${fmt(r.tot.kcal)}</b> kcal</span><span>P <b>${fmt(r.tot.p)}</b> g</span><span>C <b>${fmt(r.tot.c)}</b> g</span><span>G <b>${fmt(r.tot.f)}</b> g</span></div><div class="sm mute">Meta de esta comida: ${fmt(r.T.kcal)} kcal · ${fmt(r.T.p)} g de proteína</div>${r.T.kcal - r.tot.kcal > 120 ? `<div class="sm" style="color:var(--acc2)">Faltan ≈ ${fmt(r.T.kcal - r.tot.kcal)} kcal: suma un carbohidrato (pan, avena, arroz, papa) o fruta.</div>` : r.T.p - r.tot.p > 10 ? `<div class="sm" style="color:var(--acc2)">Faltan ≈ ${fmt(r.T.p - r.tot.p)} g de proteína: suma otra proteína.</div>` : ''}</div>`;
+  h += `<div class="card rec"><div class="chips" role="group" aria-label="Cómo prepararlo">${st.map((x, i) => `<button data-act="b-style" data-i="${i}" aria-pressed="${x === style}">${esc(x.n)}</button>`).join('')}</div>
+  <h2 style="margin-top:12px">${esc(style.n)}</h2><div class="sm mute">${esc(B.slot)} de ${esc(when)}</div>
+  <div class="big"><div><b>${fmt(mine.tot.kcal)}</b><span>kcal</span></div><div><b>${fmt(mine.tot.p)}g</b><span>proteína</span></div><div><b>${fmt(mine.tot.c)}g</b><span>carbos</span></div><div><b>${fmt(mine.tot.f)}g</b><span>grasas</span></div></div>
+  <div style="display:grid;gap:12px">${plateHtml(P().name, mine)}${hers ? plateHtml(D.PROFILES[pid].name, hers) : ''}</div>
+  ${hers && cookTotal(mine, hers) ? `<p class="status sm" style="margin:10px 0 0"><b>Cocinen en total:</b> ${esc(cookTotal(mine, hers))}</p>` : ''}
+  <details open><summary>Preparación</summary><ol>${style.s.map(x => `<li>${esc(x)}</li>`).join('')}</ol></details>
+  <div class="btns" style="margin-top:10px"><button class="btn pri" data-act="b-use">Usar en mi ${esc(B.slot.toLowerCase())} de ${esc(when)}</button><button class="btn" data-act="b-ate">Lo comí ahora</button></div></div>`;
+  return h;
+}
+function cookTotal(mine, hers) {
+  const parts = mine.items.filter(it => (it.b.g === 'prot' || it.b.g === 'carb') && !it.b.unit).map(it => {
+    const o = hers.items.find(x => x.b.id === it.b.id), t = it.g + (o ? o.g : 0);
+    const raw = it.b.raw ? ' (≈ ' + Math.round(t / it.b.raw / 5) * 5 + ' g crudo)' : '';
+    return (t + ' g de ' + it.b.n.toLowerCase() + ' ' + (it.b.how || '')).trim() + raw;
+  });
+  return parts.join(' · ');
+}
+function useBuilt(asExtra) {
+  const B = S.bld, st = plateStyles(B.sel), style = st[Math.min(B.style, st.length - 1)], r = buildPlate(S.uid, B.slot, B.sel);
+  const m = { n: style.n, d: r.items.map(it => qty(it.b, it.g)).join(' + '), kcal: r0(r.tot.kcal), p: r0(r.tot.p), c: r0(r.tot.c), f: r0(r.tot.f) };
+  if (asExtra) { editDay(d => { (d.extra || (d.extra = [])).push({ n: m.n, kcal: m.kcal, p: m.p, c: m.c, f: m.f }); }, todayKey()); toast(`Sumé ${fmt(m.kcal)} kcal a tu día`); return; }
+  const i = slotMeal(S.plan.meals, B.slot);
+  editDay(d => { if (i >= 0) { d.swap = d.swap || {}; d.swap[i] = m; if (d.meals) delete d.meals[i]; } else (d.extra || (d.extra = [])).push(m); }, B.date);
+  toast(B.date === todayKey() ? `Listo: tu ${B.slot.toLowerCase()} de hoy es ${m.n}` : `Listo: quedó en tu ${B.slot.toLowerCase()} de ${B.date === tomorrowKey() ? 'mañana' : longDate(B.date)}`);
 }
 
 function vPlan() {
@@ -443,7 +592,7 @@ const A = {
   wk: el => { S.date = addDays(S.date, r0(el.dataset.n)); render(); },
   water: el => { editDay(d => { d.water = Math.max(0, num(d.water) + num(el.dataset.n)); }); render(); },
   glass: el => { const gl = num(S.plan.water?.glass) || 250, i = r0(el.dataset.i), cur = Math.floor(num(dayOf(S.date).water) / gl); editDay(d => { d.water = (i < cur ? i : i + 1) * gl; }); render(); },
-  meal: el => { const i = el.dataset.i, m = S.plan.meals[i]; editDay(d => { d.meals = d.meals || {}; if (d.meals[i]) delete d.meals[i]; else d.meals[i] = { n: m.n, kcal: num(m.kcal), p: num(m.p), c: num(m.c), f: num(m.f) }; }); render(); },
+  meal: el => { const i = el.dataset.i, m = dayOf(S.date).swap?.[i] || S.plan.meals[i]; editDay(d => { d.meals = d.meals || {}; if (d.meals[i]) delete d.meals[i]; else d.meals[i] = { n: m.n, kcal: num(m.kcal), p: num(m.p), c: num(m.c), f: num(m.f) }; }); render(); },
   'extra-del': el => { editDay(d => { d.extra.splice(r0(el.dataset.i), 1); }); render(); toast('Quitado'); },
   'add-food': () => foodSheet(),
   weight: () => { const v = num($('#weight')?.value); if (!v) { toast('Escribe tu peso'); return; } editDay(d => { d.weight = v; }); toast('Peso guardado'); render(); },
@@ -471,6 +620,17 @@ const A = {
     String(fd.t || '').split(/\n|,|;/).map(parseItem).filter(Boolean).forEach(it => { if (have.has(norm(it.n))) return; have.add(norm(it.n)); S.pantry.push({ id: rid(), ...it, cat: guessCat(it.n) }); n++; });
     savePantry(); toast(`Agregué ${n} alimentos`);
   }, 'Agregar todo'),
+  'b-date': el => { S.bld.date = el.dataset.v; render(); },
+  'b-slot': el => { S.bld.slot = el.dataset.v; render(); },
+  'b-both': () => { S.bld.both = !S.bld.both; render(); },
+  'b-tog': el => { const id = el.dataset.id, s = S.bld.sel; S.bld.sel = s.includes(id) ? s.filter(x => x !== id) : [...s, id]; S.bld.style = 0; LS.set('bld', S.bld.sel); render(); },
+  'b-clear': () => { S.bld.sel = []; LS.set('bld', []); render(); },
+  'b-style': el => { S.bld.style = r0(el.dataset.i); render(); },
+  'b-use': () => useBuilt(false),
+  'b-ate': () => useBuilt(true),
+  thaw: () => { Object.assign(S.bld, { date: tomorrowKey(), slot: 'Almuerzo', style: 0 }); S.tab = 'coc'; S.seg = 'armar'; window.scrollTo(0, 0); render(); },
+  'swap-open': el => { const m = S.plan.meals[r0(el.dataset.i)], slot = SLOTS.find(s => slotMeal([m], s) === 0) || 'Almuerzo'; Object.assign(S.bld, { date: S.date, slot, style: 0 }); S.tab = 'coc'; S.seg = 'armar'; window.scrollTo(0, 0); render(); },
+  unswap: el => { const i = el.dataset.i; editDay(d => { if (d.swap) delete d.swap[i]; if (d.meals) delete d.meals[i]; }); render(); toast('Volvió la comida del plan'); },
   'rec-ate': el => { const r = D.RECIPES.find(x => x.id === el.dataset.id); if (!r) return; const p = r.per; editDay(d => { (d.extra || (d.extra = [])).push({ n: r.name, kcal: r0(p.kcal), p: r0(p.p), c: r0(p.c), f: r0(p.f) }); }, todayKey()); toast(`Sumé ${fmt(p.kcal)} kcal a tu día de hoy`); },
   food: el => foodCalc(r0(el.dataset.i)),
   'food-u': el => { const i = $('#fg'); if (i) { i.value = el.dataset.g; foodUpd(); } },
@@ -533,6 +693,8 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 /* ---------- arranque ---------- */
 S.pantry = LS.get('pantry', null);
 if (!Array.isArray(S.pantry)) { S.pantry = seedPantry(); savePantry(); }
+if (LS.get('pantryV', 1) < 2) { for (const [n, q, cat] of [['Pollo', 'congelado', 'prot'], ['Proteína en polvo', 'tarro', 'prot']]) if (!S.pantry.some(x => norm(x.n) === norm(n))) S.pantry.push({ id: rid(), n, q, cat }); savePantry(); LS.set('pantryV', 2); }
+{ const sel = LS.get('bld', []); if (Array.isArray(sel)) S.bld.sel = sel.filter(id => BI.some(b => b.id === id)); }
 const me0 = LS.get('me', null);
 if (me0 && D.PROFILES[me0]) login(me0);
 try { navigator.storage?.persist?.(); } catch {}

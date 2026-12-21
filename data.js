@@ -209,6 +209,8 @@ FOODS: [
   { cat: 'Proteínas', n: 'Asiento de vacuno crudo', kcal: 200, p: 19, c: 0, f: 13 },
   { cat: 'Proteínas', n: 'Atún al agua escurrido', kcal: 110, p: 25, c: 0, f: 1, u: '1 lata ≈ 120 g escurrido', ug: 120 },
   { cat: 'Proteínas', n: 'Pechuga de pollo cruda', kcal: 110, p: 23, c: 0, f: 1.5, u: '1 pechuga ≈ 200 g', ug: 200 },
+  { cat: 'Proteínas', n: 'Pollo trutro deshuesado crudo', kcal: 120, p: 20, c: 0, f: 4.5, u: 'sin piel · 1 trutro ≈ 120 g', ug: 120 },
+  { cat: 'Proteínas', n: 'Proteína en polvo (whey)', kcal: 380, p: 75, c: 8, f: 6, u: '1 scoop ≈ 30 g (revisa tu tarro)', ug: 30 },
   { cat: 'Proteínas', n: 'Jamón de pavo', kcal: 110, p: 18, c: 2, f: 3.5, u: '1 lámina ≈ 20 g', ug: 20 },
   { cat: 'Proteínas', n: 'Pollo rebozado (tipo Sadia)', kcal: 230, p: 12, c: 15, f: 14, u: '1 unidad = 100 g', ug: 100 },
   { cat: 'Proteínas', n: 'Nuggets de pollo', kcal: 250, p: 13, c: 16, f: 15, u: '1 nugget ≈ 20 g', ug: 20 },
@@ -252,7 +254,7 @@ FOODS: [
 
 /* Lo que vimos en las fotos y la boleta. cat: prot, lac, carb, veg, gras, otro */
 PANTRY: [
-  ['Huevos', '≈ 30', 'prot'], ['Carne molida 7%', 'bandejas de 500 g', 'prot'], ['Posta negra bistec', 'bandejas de 400 g', 'prot'],
+  ['Huevos', '≈ 30', 'prot'], ['Pollo', 'congelado', 'prot'], ['Proteína en polvo', 'tarro', 'prot'], ['Carne molida 7%', 'bandejas de 500 g', 'prot'], ['Posta negra bistec', 'bandejas de 400 g', 'prot'],
   ['Posta rosada', 'bandejas', 'prot'], ['Asiento de vacuno', '1,3 kg', 'prot'], ['Atún al agua', 'latas', 'prot'],
   ['Jamón de pavo', '', 'prot'], ['Pollo rebozado', 'unidades de 100 g', 'prot'], ['Nuggets de pollo', '', 'prot'], ['Hamburguesas', 'pack', 'prot'],
   ['Yogur Protein Soprole', '', 'lac'], ['Postre Goodnes Protein', '', 'lac'], ['Yogur batido Colún', '', 'lac'], ['Leche', '', 'lac'],
@@ -305,6 +307,10 @@ RECIPES: [
     why: 'Rápido para días apurados. Para Estefanía conviene más el bowl de yogur Protein.',
     ing: [{ q: '250 ml', n: 'leche', k: 'leche' }, { q: '1', n: 'plátano', k: 'plátano' }, { q: '1 pote', n: 'yogur Protein', k: 'protein' }, { q: '10 g', n: 'maní', k: 'maní' }],
     steps: ['Pon todo en la licuadora.', 'Licúa 30 segundos con hielo si quieres.'] },
+  { id: 'd8', tipo: 'Desayuno', para: 'Los dos', name: 'Batido proteico de plátano', time: 3, servings: 1, per: { kcal: 335, p: 32, c: 42, f: 6 },
+    why: 'Estefanía: con agua en vez de leche y ½ plátano (≈ 170 kcal, 23 g de proteína, 16 g de carbohidratos).',
+    ing: [{ q: '1 scoop (30 g)', n: 'proteína en polvo', k: 'proteína en polvo' }, { q: '1 (120 g)', n: 'plátano', k: 'plátano' }, { q: '250 ml', n: 'leche', k: 'leche' }, { q: '', n: 'hielo', k: '' }],
+    steps: ['Pon todo en la licuadora.', 'Licúa 30 segundos.'] },
   { id: 'a1', tipo: 'Almuerzo o cena', para: 'Los dos', name: 'Bistec de posta negra con arroz y ensalada', time: 20, servings: 1, per: { kcal: 635, p: 52, c: 68, f: 17 },
     why: 'Porción de Emilio. Estefanía: 150 g de posta, 100 g de arroz y más ensalada (≈ 445 kcal, 39 g de proteína, 41 g de carbohidratos).',
     ing: [{ q: '200 g crudo', n: 'posta negra', k: 'posta negra' }, { q: '200 g cocido (70 g crudo)', n: 'arroz', k: 'arroz' }, { q: '200 g', n: 'tomate, lechuga y cebolla', k: 'tomate' }, { q: '1 cdta', n: 'aceite de oliva', k: 'oliva' }, { q: '50 g', n: 'palta', k: 'palta' }],
@@ -336,6 +342,12 @@ RECIPES: [
   { id: 'c1', tipo: 'Colación', para: 'Emilio', name: 'Pre-entreno: sándwich de atún y frutillas', time: 5, servings: 1, per: { kcal: 350, p: 37, c: 44, f: 4 },
     ing: [{ q: '1', n: 'pan de hamburguesa', k: 'pan' }, { q: '1 lata (120 g)', n: 'atún al agua', k: 'atún' }, { q: '', n: 'tomate', k: 'tomate' }, { q: '150 g', n: 'frutillas', k: 'frutilla' }],
     steps: ['Arma el sándwich con el atún y el tomate.', 'Cómelo 60-90 minutos antes del gimnasio con las frutillas.'] },
+  { id: 'c3', tipo: 'Colación', para: 'Los dos', name: 'Yogur Protein con proteína y frutillas', time: 2, servings: 1, per: { kcal: 190, p: 27, c: 18, f: 2 },
+    ing: [{ q: '1 pote', n: 'yogur Protein', k: 'protein' }, { q: '½ scoop (15 g)', n: 'proteína en polvo', k: 'proteína en polvo' }, { q: '100 g', n: 'frutillas', k: 'frutilla' }],
+    steps: ['Mezcla la proteína en polvo con el yogur hasta que quede cremoso.', 'Pon las frutillas encima.'] },
+  { id: 'c4', tipo: 'Colación', para: 'Emilio', name: 'Batido post-entreno con plátano', time: 2, servings: 1, per: { kcal: 220, p: 24, c: 30, f: 2 },
+    ing: [{ q: '1 scoop (30 g)', n: 'proteína en polvo', k: 'proteína en polvo' }, { q: '1', n: 'plátano', k: 'plátano' }, { q: '300 ml', n: 'agua fría', k: '' }],
+    steps: ['Licúa o agita en un shaker.', 'Tómalo al terminar el gimnasio si la cena va a tardar.'] },
   { id: 'c2', tipo: 'Colación', para: 'Estefanía', name: 'Yogur Protein con berries y maní', time: 2, servings: 1, per: { kcal: 200, p: 18, c: 21, f: 6 },
     ing: [{ q: '1 pote', n: 'yogur Protein', k: 'protein' }, { q: '80 g', n: 'berries congelados', k: 'berries' }, { q: '10 g', n: 'maní', k: 'maní' }],
     steps: ['Mezcla el yogur con los berries (si están congelados, déjalos 10 minutos antes).', 'Agrega el maní y canela.'] }
